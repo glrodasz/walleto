@@ -23,6 +23,7 @@ import {
 import type { ValueSelector } from "../helpers/valuation";
 import { checkedBy, interestAccrued } from "../helpers/interest";
 import { ValuationModal } from "./ValuationModal";
+import { AccountHistory } from "./AccountHistory";
 import type {
   AccountDomain,
   Category,
@@ -278,6 +279,16 @@ export function InvestmentValuePanel({
             ))}
           </ul>
         )}
+
+        <AccountHistory
+          domain={domain}
+          selector={selector}
+          transactions={transactions}
+          categories={categories}
+          ctx={ctx}
+          currency={currency}
+          now={now}
+        />
 
         <style jsx>{`
           .head {

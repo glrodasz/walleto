@@ -72,6 +72,13 @@ export const INVESTMENT_MESSAGES = defineMessages(
     "panel.actions": "Actions for valuation {date}",
     "panel.deleting": "Deleting…",
 
+    // AccountHistory
+    "history.title": { one: "{count} transaction", other: "{count} transactions" },
+    "history.info.asset":
+      "Every deposit and withdrawal filed under it since the start, not just this month. Newest first.",
+    "history.info.debt":
+      "Everything borrowed and repaid on it since the start, not just this month. Newest first.",
+
     // ValuationModal
     "modal.title.value": "Value {name}",
     "modal.title.editValue": "Edit valuation — {name}",
@@ -167,6 +174,12 @@ export const INVESTMENT_MESSAGES = defineMessages(
     "panel.gainOn": "{pct} sobre {amount}",
     "panel.actions": "Acciones del valor del {date}",
     "panel.deleting": "Eliminando…",
+
+    "history.title": { one: "{count} movimiento", other: "{count} movimientos" },
+    "history.info.asset":
+      "Todos los depósitos y retiros registrados aquí desde el inicio, no solo este mes. Primero los más nuevos.",
+    "history.info.debt":
+      "Todo lo prestado y abonado aquí desde el inicio, no solo este mes. Primero los más nuevos.",
 
     "modal.title.value": "Valorar {name}",
     "modal.title.editValue": "Editar valor — {name}",
@@ -265,6 +278,12 @@ export const INVESTMENT_MESSAGES = defineMessages(
     "panel.gainOn": "{pct} sobre {amount}",
     "panel.actions": "Ações do valor de {date}",
     "panel.deleting": "Excluindo…",
+
+    "history.title": { one: "{count} movimentação", other: "{count} movimentações" },
+    "history.info.asset":
+      "Todos os depósitos e saques registrados aqui desde o início, não só este mês. Os mais novos primeiro.",
+    "history.info.debt":
+      "Tudo o que foi emprestado e amortizado aqui desde o início, não só este mês. Os mais novos primeiro.",
 
     "modal.title.value": "Avaliar {name}",
     "modal.title.editValue": "Editar valor — {name}",
