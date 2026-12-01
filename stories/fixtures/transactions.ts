@@ -177,3 +177,20 @@ export function transactionsFor(domain: Domain, startDate?: Date): Transaction[]
     (t) => t.domain === domain && t.status === "PAID" && t.occurredAt.seconds >= from
   );
 }
+
+/** Fourteen transfers of borrowed money into the "No debt" bucket, two a month. */
+export const STORY_DEBT_TRANSFERS: Transaction[] = Array.from({ length: 14 }, (_, i) => {
+  const date = monthsAgo(Math.floor(i / 2), i % 2 === 0 ? 5 : 19);
+  return {
+    id: `tx-transfer-${i}`,
+    userId: STORY_USER_ID,
+    domain: "DEBT",
+    categoryId: "cat-debt-friends",
+    name: i % 3 === 0 ? "Transfer to Ana" : "Transfer to savings",
+    amount: 250 + i * 25,
+    currency: "USD",
+    direction: i % 4 === 3 ? "IN" : "OUT",
+    occurredAt: ts(date),
+    status: "PAID",
+  };
+});

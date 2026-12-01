@@ -4,6 +4,7 @@ import { column } from "../../../stories/decorators";
 import {
   NOW,
   STORY_CTX,
+  STORY_DEBT_TRANSFERS,
   STORY_USER_ID,
   STORY_VALUATIONS,
   transactionsFor,
@@ -70,6 +71,17 @@ export const Debt: Story = {
     title: "Visa Gold",
     rate: { value: 19.9, period: "YEARLY" },
     transactions: transactionsFor("DEBT"),
+    accent: "var(--domain-debt)",
+  },
+};
+/** Borrowed money sent out from the "No debt" bucket: every transfer since the start, ten per page. */
+export const NoDebtTransfers: Story = {
+  args: {
+    domain: "DEBT",
+    selector: { domain: "DEBT" },
+    title: "No debt",
+    transactions: [...transactionsFor("DEBT"), ...STORY_DEBT_TRANSFERS],
+    valuations: [],
     accent: "var(--domain-debt)",
   },
 };
