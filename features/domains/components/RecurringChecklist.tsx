@@ -94,7 +94,7 @@ interface RowProps {
    *  glyph for that screen, so it cannot be read as "hidden from the chart".
    *  Not dimmed: the item still counts on its domain page. */
   hidden?: boolean;
-  /** A variable expense: its amount is a band, not a fixed price. */
+  /** A variable item: its amount is a band, not a fixed price. */
   variable?: boolean;
   /** A variable item's real average over the last months, behind an "i" beside its pill. */
   average?: string;

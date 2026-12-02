@@ -29,6 +29,7 @@ import { FREQ_TO_MONTHS } from "../../../helpers/aggregations";
 import { useMoneyFormat } from "../../../hooks/useMoneyFormat";
 import { directionLabel, isAccountDomain } from "../../../helpers/accounts";
 import { isEssential } from "../../../helpers/essential";
+import { canVary } from "../../../helpers/variable";
 import {
   anchorStartDate,
   backfillMonths,
@@ -89,7 +90,7 @@ interface FormState extends ScheduleValue {
   name: string;
   /** The top of the band when `variable`. */
   amount: string;
-  /** EXPENSE only: the amount is a band from `amountFloor` to `amount`. */
+  /** EXPENSE and INCOME: the amount is a band from `amountFloor` to `amount`. */
   variable: boolean;
   amountFloor: string;
   currency: Currency | "";
@@ -345,8 +346,9 @@ export function RecurrentTransactionModal({
     isRecurring &&
     ((form.inheritTags && (tagsChanged || !item?.inheritTags)) ||
       (form.inheritNote && (noteChanged || !item?.inheritNote)));
-  // Only expenses vary; a debt repayment is a fixed instalment.
-  const offersVariable = effectiveDomain === "EXPENSE";
+  // Expenses and incomes vary; a debt repayment is a fixed instalment.
+  const offersVariable = canVary(effectiveDomain);
+  const variableKind = effectiveDomain === "INCOME" ? "INCOME" : "EXPENSE";
   const variableOn = offersVariable && form.variable;
   // A charged pair is what the card actually did on one payment, so it lives
   // on ledger rows only: one-off create and transaction edit. It records a
@@ -715,8 +717,8 @@ export function RecurrentTransactionModal({
             label={t("modal.variable")}
             hint={
               transaction?.amountFloor !== undefined
-                ? t("modal.variableHintRow")
-                : t("modal.variableHint")
+                ? t(`modal.variableHintRow.${variableKind}`)
+                : t(`modal.variableHint.${variableKind}`)
             }
             checked={form.variable}
             onChange={(variable) => patch({ variable })}

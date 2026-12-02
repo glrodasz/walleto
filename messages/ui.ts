@@ -31,12 +31,13 @@ export const UI_MESSAGES = defineMessages(
     "privacy.show": "Show amounts",
     "privacy.hide": "Hide amounts",
 
-    "scenario.label": "Variable expenses count at",
+    "scenario.label": "Variable amounts count at",
     "scenario.floor": "Best",
     "scenario.average": "Average",
     "scenario.top": "Worst",
-    "scenario.current": "Variable expenses count at {scenario}",
-    "scenario.hint": "Best uses the low end of each range, Worst the high end.",
+    "scenario.current": "Variable amounts count at {scenario}",
+    "scenario.hint":
+      "Best counts the low end of each variable expense and the high end of each variable income. Worst does the opposite.",
 
     "delta.up": "Up {pct}%",
     "delta.down": "Down {pct}%",
@@ -81,12 +82,13 @@ export const UI_MESSAGES = defineMessages(
     "privacy.show": "Mostrar montos",
     "privacy.hide": "Ocultar montos",
 
-    "scenario.label": "Los gastos variables cuentan en",
+    "scenario.label": "Los montos variables cuentan en",
     "scenario.floor": "Mejor",
     "scenario.average": "Promedio",
     "scenario.top": "Peor",
-    "scenario.current": "Los gastos variables cuentan en {scenario}",
-    "scenario.hint": "Mejor usa el extremo bajo de cada rango; Peor, el alto.",
+    "scenario.current": "Los montos variables cuentan en {scenario}",
+    "scenario.hint":
+      "Mejor cuenta el extremo bajo de cada gasto variable y el alto de cada ingreso variable; Peor, al revés.",
 
     "delta.up": "Sube {pct}%",
     "delta.down": "Baja {pct}%",
@@ -131,12 +133,13 @@ export const UI_MESSAGES = defineMessages(
     "privacy.show": "Mostrar valores",
     "privacy.hide": "Ocultar valores",
 
-    "scenario.label": "Despesas variáveis contam no cenário",
+    "scenario.label": "Valores variáveis contam no cenário",
     "scenario.floor": "Melhor",
     "scenario.average": "Média",
     "scenario.top": "Pior",
-    "scenario.current": "Despesas variáveis contam no cenário {scenario}",
-    "scenario.hint": "Melhor usa o valor mais baixo de cada faixa; Pior, o mais alto.",
+    "scenario.current": "Valores variáveis contam no cenário {scenario}",
+    "scenario.hint":
+      "Melhor conta o valor mais baixo de cada despesa variável e o mais alto de cada receita variável; Pior, o contrário.",
 
     "delta.up": "Sobe {pct}%",
     "delta.down": "Cai {pct}%",

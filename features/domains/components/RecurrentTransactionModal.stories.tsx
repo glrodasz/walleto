@@ -46,4 +46,8 @@ export const Investment: Story = { args: { domain: "INVESTMENT" } };
 /** A one-off on an account can go either way: deposit or withdrawal (borrowed, on a debt). */
 export const Withdrawal: Story = { args: { domain: "SAVING", initialFrequency: "ONE_TIME" } };
 export const Income: Story = { args: { domain: "INCOME" } };
+/** An income that varies: a band, like a variable expense. */
+export const VariableIncome: Story = {
+  args: { domain: "INCOME", item: recurrentById("rt-retainer") },
+};
 export const Mobile: Story = { globals: { viewport: { value: "mobile1", isRotated: false } } };

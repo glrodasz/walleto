@@ -9,7 +9,7 @@ import type { Currency, Scenario } from "../types";
 /**
  * The one place that decides how money is reported: which currency everything
  * converts into (displayCurrency ?? mainCurrency), with which rates, and which
- * end of a variable expense's band counts (the account's scenario, worst case
+ * end of a variable amount's band counts (the account's scenario, worst case
  * until the owner picks another).
  *
  * When rates have never been available, `fxMissing` is true and the context

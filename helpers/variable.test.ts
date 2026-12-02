@@ -21,6 +21,15 @@ describe("scenarioAmount", () => {
     expect(scenarioAmount(groceries)).toBe(600);
   });
 
+  it("reads an income's band the other way: the worst case is earning the least", () => {
+    const freelance = { domain: "INCOME", amount: 2500, amountFloor: 1500 };
+    expect(scenarioAmount(freelance)).toBe(1500);
+    expect(scenarioAmount(freelance, "top")).toBe(1500);
+    expect(scenarioAmount(freelance, "average")).toBe(2000);
+    expect(scenarioAmount(freelance, "floor")).toBe(2500);
+    expect(scenarioAmount({ domain: "EXPENSE", ...groceries }, "top")).toBe(600);
+  });
+
   it("leaves a fixed amount alone whatever the scenario", () => {
     expect(scenarioAmount({ amount: 15 }, "floor")).toBe(15);
     expect(isVariable({ amount: 15 })).toBe(false);
@@ -29,13 +38,15 @@ describe("scenarioAmount", () => {
 });
 
 describe("bandError", () => {
-  it("accepts a fixed amount and a band in an expense", () => {
-    expect(bandError({ domain: "INCOME", amount: 10 })).toBeNull();
+  it("accepts a fixed amount, and a band in an expense or an income", () => {
+    expect(bandError({ domain: "SAVING", amount: 10 })).toBeNull();
     expect(bandError({ domain: "EXPENSE", ...groceries })).toBeNull();
+    expect(bandError({ domain: "INCOME", ...groceries })).toBeNull();
   });
 
-  it("rejects a band outside expenses, upside down or with a charged pair", () => {
-    expect(bandError({ domain: "INCOME", ...groceries })).toMatch(/expenses/);
+  it("rejects a band on an account domain, upside down or with a charged pair", () => {
+    expect(bandError({ domain: "SAVING", ...groceries })).toMatch(/expenses and incomes/);
+    expect(bandError({ domain: "INCOME", amount: 400, amountFloor: 400 })).toMatch(/below/);
     expect(bandError({ domain: "EXPENSE", amount: 400, amountFloor: 400 })).toMatch(/below/);
     expect(bandError({ domain: "EXPENSE", ...groceries, chargedAmount: 7 })).toMatch(/charged/);
   });

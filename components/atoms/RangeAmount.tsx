@@ -5,7 +5,7 @@ interface Props {
 }
 
 /**
- * A variable expense's band in a row's amount slot. On one line it reads
+ * A variable amount's band in a row's amount slot. On one line it reads
  * "€400 – €600"; on a phone the two ends stack, because a range is twice an
  * amount's width and, kept on one line, squeezed the row's name to nothing.
  */

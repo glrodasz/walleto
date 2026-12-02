@@ -18,6 +18,7 @@ const CATEGORIES = {
     { id: "c1", userId: "u", domain: "EXPENSE", name: "Groceries" },
     { id: "c2", userId: "u", domain: "EXPENSE", name: "Mortgage" },
   ],
+  INCOME: [{ id: "c1", userId: "u", domain: "INCOME", name: "Freelance" }],
   SAVING: [{ id: "c1", userId: "u", domain: "SAVING", name: "Emergency fund" }],
   DEBT: [
     { id: "d1", userId: "u", domain: "DEBT", name: "Loans" },
@@ -687,8 +688,22 @@ describe("RecurrentTransactionModal — variable amount", () => {
     expect(updateTransaction).toHaveBeenCalledWith("t7", { amount: 452.3, amountFloor: null });
   });
 
-  it("is not offered outside expenses", () => {
-    render(<RecurrentTransactionModal domain="INCOME" open onClose={jest.fn()} />);
+  it("sends the band on an income too", async () => {
+    const onClose = jest.fn();
+    render(<RecurrentTransactionModal domain="INCOME" open onClose={onClose} />);
+    fill();
+    tick();
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "1500" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to plan" }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(createItem).toHaveBeenCalledWith(
+      expect.objectContaining({ domain: "INCOME", amount: 2000, amountFloor: 1500 })
+    );
+  });
+
+  it("is not offered outside expenses and incomes", () => {
+    render(<RecurrentTransactionModal domain="SAVING" open onClose={jest.fn()} />);
     expect(screen.queryByRole("checkbox", { name: /Amount varies/ })).toBeNull();
   });
 });

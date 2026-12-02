@@ -44,7 +44,9 @@ export const STORY_RECURRENT: RecurrentTransaction[] = [
     domain: "INCOME",
     categoryId: "cat-income-side",
     name: "Design retainer",
+    // A variable income: some months bring more work than others.
     amount: 900,
+    amountFloor: 600,
     currency: "EUR",
     frequency: "MONTHLY",
     type: "OTHER",

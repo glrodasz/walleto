@@ -45,9 +45,10 @@ interface Props {
 }
 
 /**
- * Variable expenses whose period is over and still read as a range. They sit
- * on the Expenses page itself, whatever month it shows: a September grocery
- * run is asked for in October, when the month picker has moved on.
+ * Variable expenses (or incomes) whose period is over and still read as a
+ * range. They sit on the Expenses (or Income) page itself, whatever month it
+ * shows: a September grocery run is asked for in October, when the month
+ * picker has moved on.
  */
 export function PendingConfirmations({
   rows,
@@ -82,7 +83,10 @@ export function PendingConfirmations({
   );
   return (
     <Card>
-      <SectionTitle title={t("pending.title")} subtitle={t("pending.subtitle")} />
+      <SectionTitle
+        title={t("pending.title")}
+        subtitle={t(`pending.subtitle.${rows[0].domain === "INCOME" ? "INCOME" : "EXPENSE"}`)}
+      />
       {renderRows(visible, onConfirm)}
       {hidden > 0 && (
         <div className="more">
@@ -143,7 +147,7 @@ function PendingRow({ row, category, displayCurrency, onConfirm, onKeepVariable 
     <ListItem
       leading={
         category ? (
-          <IconDisc domain="EXPENSE" size={36}>
+          <IconDisc domain={row.domain} size={36}>
             <CategoryIcon category={category} size={16} />
           </IconDisc>
         ) : undefined

@@ -47,7 +47,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
       return res.status(400).json({ error: band });
     }
     if (keepVariable && amountFloor === undefined) {
-      return res.status(400).json({ error: "Only a variable expense can stay variable" });
+      return res.status(400).json({ error: "Only a variable amount can stay variable" });
     }
 
     const catSnap = await db.collection("categories").doc(categoryId).get();

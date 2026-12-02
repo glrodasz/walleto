@@ -54,6 +54,21 @@ describe("PendingConfirmations", () => {
   });
 });
 
+describe("PendingConfirmations for incomes", () => {
+  it("asks what was received, not what was spent", () => {
+    render(
+      <PendingConfirmations
+        rows={[{ ...row, domain: "INCOME", name: "Freelance" }]}
+        categories={categories}
+        displayCurrency="USD"
+        onConfirm={jest.fn()}
+        onKeepVariable={jest.fn()}
+      />
+    );
+    expect(screen.getByText(/what you really received/)).toBeInTheDocument();
+  });
+});
+
 describe("PendingConfirmations cap", () => {
   const many = Array.from({ length: 7 }, (_, i) => ({ ...row, id: `g_${i}`, name: `Bill ${i}` }));
 

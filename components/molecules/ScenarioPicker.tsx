@@ -21,7 +21,7 @@ interface Props {
 }
 
 /**
- * Best / Average / Worst: which end of each variable expense's band every
+ * Best / Average / Worst: which end of each variable amount's band every
  * total counts. A pill naming the current pick ("Worst ▾"), so it fits on the
  * header's one line next to the privacy, currency and month controls; the
  * menu carries the question and what each end means.

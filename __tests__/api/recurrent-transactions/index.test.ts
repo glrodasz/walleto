@@ -313,9 +313,17 @@ describe("POST /api/recurrent-transactions — variable expenses", () => {
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ amount: 600, amountFloor: 400 }));
   });
 
-  it("rejects a band outside expenses, upside down, or with a charged pair", async () => {
+  it("stores a band on an income too", async () => {
+    const add = wireCollections({});
+    expect((await post({ ...validBody, amountFloor: 1 })).status).toHaveBeenCalledWith(201);
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ amountFloor: 1 }));
+  });
+
+  it("rejects a band outside expenses and incomes, upside down, or with a charged pair", async () => {
     wireCollections({});
-    expect((await post({ ...validBody, amountFloor: 4000 })).status).toHaveBeenCalledWith(400);
+    expect(
+      (await post({ ...validBody, domain: "SAVING", amountFloor: 1 })).status
+    ).toHaveBeenCalledWith(400);
     expect((await post({ ...expense, amountFloor: 600 })).status).toHaveBeenCalledWith(400);
     expect(
       (await post({ ...expense, amountFloor: 400, chargedAmount: 700, chargedCurrency: "EUR" }))

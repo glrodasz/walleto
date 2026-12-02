@@ -14,7 +14,7 @@ import type {
 export interface MoneyContext {
   rates: ExchangeRates;
   target: Currency;
-  /** Which end of a variable expense's band counts; unset = "top" (worst case). */
+  /** Best, average or worst case of each variable amount; unset = "top" (worst case). */
   scenario?: Scenario;
 }
 
@@ -30,8 +30,10 @@ export const FREQ_TO_MONTHS: Record<RecurrentTransaction["frequency"], number> =
 
 export interface MoneyFields {
   amount: number;
-  /** Variable expenses: the band's bottom (`amount` is its top). */
+  /** Variable amounts: the band's bottom (`amount` is its top). */
   amountFloor?: number;
+  /** INCOME reads a band the other way round: its worst case is the bottom. */
+  domain?: string;
   currency: Currency;
   chargedAmount?: number;
   chargedCurrency?: Currency;
@@ -63,8 +65,8 @@ export function rowSign(row: Pick<MoneyFields, "direction">): 1 | -1 {
  * Charged-pair precedence: when the doc records what was actually debited in
  * the target currency, that ground truth beats any market rate.
  *
- * A variable expense counts for the end of its band that `ctx.scenario`
- * picks, so the Best / Average / Worst toggle reaches every total from here.
+ * A variable amount counts for the end of its band that `ctx.scenario`
+ * picks (the worst case is the top of an expense, the bottom of an income), so the Best / Average / Worst toggle reaches every total from here.
  */
 export function convertedAmount(item: MoneyFields, ctx: MoneyContext): number {
   const magnitude =
@@ -80,10 +82,8 @@ export function convertedBand(
   ctx: MoneyContext
 ): { floor: number; top: number } | null {
   if (item.amountFloor === undefined) return null;
-  return {
-    floor: convertedAmount(item, { ...ctx, scenario: "floor" }),
-    top: convertedAmount(item, { ...ctx, scenario: "top" }),
-  };
+  const end = (amount: number) => convertedAmount({ ...item, amount, amountFloor: undefined }, ctx);
+  return { floor: end(item.amountFloor), top: end(item.amount) };
 }
 
 export function toMonthlyAmount(item: RecurrentTransaction, ctx: MoneyContext): number {

@@ -22,7 +22,7 @@ interface Props {
 }
 
 /**
- * Turns a variable row's band into what was really spent. Dropping the floor
+ * Turns a variable row's band into what was really spent or received. Dropping the floor
  * is what confirms it (the route stamps `confirmedAt`); the row's date stays,
  * so the money keeps belonging to the period it was planned for. An amount
  * outside the band is fine: the band was a guess. So is another currency —
@@ -84,7 +84,7 @@ export function ConfirmAmountModal({ transaction: tx, onClose }: Props) {
         </p>
         <div className="pair">
           <TextField
-            label={t("confirm.amount")}
+            label={t(`confirm.amount.${tx.domain === "INCOME" ? "INCOME" : "EXPENSE"}`)}
             placeholder="0"
             inputMode="decimal"
             prefix={CURRENCY_SYMBOL[currency]}

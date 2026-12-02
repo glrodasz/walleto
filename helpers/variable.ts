@@ -2,15 +2,24 @@ import { nextOccurrenceFrom } from "./recurrence";
 import type { Domain, RecurrentTransaction, Scenario } from "../types";
 
 /**
- * Variable expenses: an amount known only as a band (Groceries, €400–600).
- * `amount` is the top of the band and `amountFloor` its bottom, so anything
- * that reads `amount` alone sees the worst case — the safe way to be wrong.
+ * Variable amounts: an expense or an income known only as a band (Groceries,
+ * €400–600; freelance work, €1,500–2,500). `amount` is the top of the band
+ * and `amountFloor` its bottom. The worst case is the top of an expense and
+ * the bottom of an income, so a scenario is resolved here, with the row's
+ * domain, never by reading `amount` alone.
  * A row stops being variable when its real amount is confirmed (the floor is
  * dropped), or stays one for good when the owner says to keep it variable.
  */
 export interface BandFields {
   amount: number;
   amountFloor?: number;
+  /** INCOME flips the scenario: its best case is the top of the band. */
+  domain?: string;
+}
+
+/** The domains whose amounts can be a band. */
+export function canVary(domain: string): boolean {
+  return domain === "EXPENSE" || domain === "INCOME";
 }
 
 /** Worst case: what every reader saw before scenarios existed. */
@@ -20,12 +29,17 @@ export function isVariable(row: BandFields): boolean {
   return row.amountFloor !== undefined;
 }
 
-/** The native amount a row counts for under a scenario; fixed rows ignore it. */
+/**
+ * The native amount a row counts for under a scenario; fixed rows ignore it.
+ * `"floor"` is the best case and `"top"` the worst, named after the end of an
+ * expense's band they pick. An income is the other way round: the worst case
+ * is earning the least.
+ */
 export function scenarioAmount(row: BandFields, scenario: Scenario = DEFAULT_SCENARIO): number {
   if (row.amountFloor === undefined) return row.amount;
-  if (scenario === "floor") return row.amountFloor;
   if (scenario === "average") return (row.amountFloor + row.amount) / 2;
-  return row.amount;
+  const lowEnd = row.domain === "INCOME" ? scenario === "top" : scenario === "floor";
+  return lowEnd ? row.amountFloor : row.amount;
 }
 
 interface BandCheck extends BandFields {
@@ -34,13 +48,14 @@ interface BandCheck extends BandFields {
 }
 
 /**
- * Why a band can't be stored, or null when it can. Only expenses vary; the
+ * Why a band can't be stored, or null when it can. Only expenses and incomes
+ * vary; the
  * floor sits strictly below the top; and a charged pair records what was
  * actually debited, which contradicts not knowing the amount yet.
  */
 export function bandError(row: BandCheck): string | null {
   if (row.amountFloor === undefined) return null;
-  if (row.domain !== "EXPENSE") return "A range only applies to expenses";
+  if (!canVary(row.domain)) return "A range only applies to expenses and incomes";
   if (row.amountFloor >= row.amount) return "The lower amount must be below the upper one";
   if (row.chargedAmount !== undefined) return "A range can't carry a charged amount";
   return null;

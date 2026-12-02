@@ -137,7 +137,7 @@ export function formatNative(
 }
 
 /**
- * A variable expense's band, "€400 – €600": each end written like any other
+ * A variable amount's band, "€400 – €600": each end written like any other
  * amount, so privacy mode masks both and the code shows on both or neither.
  */
 export function formatNativeRange(

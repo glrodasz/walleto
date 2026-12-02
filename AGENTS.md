@@ -44,7 +44,8 @@ helpers/paymentMethodOptions.ts   method types, network/provider suggestions, CA
 helpers/accounts.ts               isAccountDomain (INVESTMENT | SAVING | DEBT), ACCOUNT_NOUN (account / pocket / debt), accountLabel, formatInterestRate
 helpers/tags.ts                   normaliseTagName / tagKey (no spaces; lowercase key), tagNames (ids → names)
 helpers/hidden.ts                 which ledger rows are hidden, and from where (dashboard / domain chart; via their recurring item or their category)
-helpers/variable.ts               variable expenses: scenarioAmount (floor / average / top of a band), bandError, cycleEnd /
+helpers/variable.ts               variable expenses and incomes: scenarioAmount (best / average / worst of a band, flipped for
+                                  INCOME), canVary, bandError, cycleEnd /
                                   isPendingConfirmation — see §3.8
 helpers/essential.ts              isSubscription / isEssential (the item's `essential` flag, or the guess) / essentialIsGuessed
 helpers/dates.ts                  formatDate(date, style, format) — every visible date goes through here (user preference); monthKey
@@ -519,13 +520,18 @@ is written inline in a component, a helper or a `constants.ts` map.
 - Storybook has a **Language** toolbar next to Theme; tests render without a provider, so they read English.
   `i18n/locale.test.ts` carries the skill's precedence table: extend it when a locale is added.
 
-### 3.8 Variable expenses
+### 3.8 Variable expenses and incomes
 
-An expense whose amount is a band (Groceries, €400–600) stores `amount` as the **top** and `amountFloor` as the
-bottom (EXPENSE only, floor < top, never with a charged pair: `bandError`). Anything that reads `amount` alone
-therefore sees the worst case. `convertedAmount` resolves the band through `ctx.scenario` (`users.scenario`:
+An expense or income whose amount is a band (Groceries, €400–600; freelance work, €1,500–2,500) stores `amount`
+as the **top** and `amountFloor` as the bottom (EXPENSE and INCOME only — `canVary` —, floor < top, never with a
+charged pair: `bandError`). `convertedAmount` resolves the band through `ctx.scenario` (`users.scenario`:
 `"floor" | "average" | "top"`, per account, unset = `"top"`; `useMoneyContext` fills it), so every total follows
-the Best / Average / Worst choice without knowing bands exist. The materializer copies the floor onto each
+the Best / Average / Worst choice without knowing bands exist. The stored names are the ends of an **expense's**
+band: `"top"` is always the worst case and `"floor"` the best. For INCOME `scenarioAmount` flips them (Worst =
+the floor, earning the least), which is why a row's `domain` travels with it into `convertedAmount`; reading
+`amount` alone gives the worst case of an expense but the best case of an income, so never do that for totals.
+The same pieces serve both domains: the modal's "Amount varies", the Plan's band and average, "To confirm"
+(`PendingConfirmations` on the Expenses and Income pages) and `ConfirmAmountModal`. The materializer copies the floor onto each
 occurrence; the row stays an estimate until the owner **confirms** it (`PATCH { amount, amountFloor: null }`, the
 route stamps `confirmedAt`; `occurredAt` never moves) or marks it `keepVariable`. A row is asked for once its
 period ends (`cycleEnd`: the row's calendar month, or the next occurrence when that comes first — weekly; a quarterly or yearly item waits for its cycle), unless

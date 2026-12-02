@@ -40,7 +40,7 @@ export function useMoneyFormat() {
         compact(value, currency, { hidden, separator }),
       formatNative: (value: number, currency: Currency, displayCurrency: Currency) =>
         native(value, currency, displayCurrency, { hidden, separator, decimals }),
-      /** A variable expense's band, both ends in `currency`. */
+      /** A variable amount's band, both ends in `currency`. */
       formatNativeRange: (
         floor: number,
         top: number,
