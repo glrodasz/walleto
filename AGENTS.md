@@ -19,6 +19,9 @@ utils/startOfPreviousMonth.ts  midnight on the 1st of the previous month
 utils/formatList.ts            "A", "A and B", "A, B and C"
 utils/decimal.ts               parseDecimal / sanitizeDecimal / toInputString / roundTo — numbers the way people type them (comma or dot)
 utils/emphasis.ts              splitEmphasis — "a **b** c" into normal / bold runs (the intro copy)
+utils/csv.ts                   toCsv — RFC 4180 with a BOM (Excel reads accents); text that looks like a formula gets a leading '
+utils/zip.ts                   zip (stored, uncompressed) + crc32 — what an .xlsx is made of, no library
+utils/xlsx.ts                  buildXlsx — minimal workbook: inline strings, real dates, numbers as #,##0.00, bold frozen header + filter
 utils/errorMessage.ts          UserFacingError + errorMessage(err, fallback) — what to show when a save fails (the API's `{ error: "…" }`, never a `flatten()`)
 ```
 
@@ -168,10 +171,16 @@ features/
                 with Auth0's Management API (helpers/auth0Users; optional AUTH0_MGMT_* env) and count()s per user.
                 Only counts and dates leave the route — never amounts or item names
   settings/     section tabs (General / Categories / Tags / Payment methods / Accounts & debts, the active one
-                goes in the URL hash). General is six cards (Account, Currency, Preferences, Setup, Data &
+                goes in the URL hash). General is seven cards (Account, Currency, Preferences, Setup, Export, Data &
                 privacy, About) on SettingsCard + SettingsRow; Currency is a single "Your currency" row (see
                 §3.1) and also curates the list of available currencies (CurrencyToggles); CategoriesSettings, TagsSettings and AccountsSettings
                 paginate by 25 (`Pager`); MethodsSettings mounts the wizard's MethodsStep plus the list
+  export/       ExportCard (Settings › General): the last 3 / 6 / 12 months — the N whole months before this one
+                plus this month to date (`helpers/range`) — as CSV (Activity only) or Excel (Activity + Plan sheets).
+                `GET /api/export?months&format&tz` reads only the caller's docs; headers and labels follow the locale
+                cookie, and `tz` (the browser's zone) decides each row's calendar day. One row per ledger entry
+                (`helpers/tables`): ids become names, amounts stay positive and in their own currency, Type/Movement
+                say which way the money went
   prospect/     the plan simulator, with two modes (the "Emergency mode" switch, ProspectModeToggle).
                 What-if: CancelableItemsList groups what leaves the plan (helpers/rankCancelable) into Non-essential
                 (first, most expensive on top, with "Cancel top 1/2/3" chips), Essential, Investing & saving and Debt

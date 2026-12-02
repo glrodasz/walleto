@@ -48,8 +48,6 @@ export const SETTINGS_MESSAGES = defineMessages(
 
     "privacy.storage": "Data storage",
     "privacy.storageValue": "All data is securely stored in the cloud.",
-    "privacy.export": "Data export",
-    "privacy.exportValue": "Coming soon.",
     "privacy.deletion": "Account deletion",
     "privacy.deletionWrite": "Write to us and we will delete everything.",
     "privacy.deletionContact": "Contact support.",
@@ -154,8 +152,6 @@ export const SETTINGS_MESSAGES = defineMessages(
 
     "privacy.storage": "Almacenamiento",
     "privacy.storageValue": "Todos tus datos se guardan de forma segura en la nube.",
-    "privacy.export": "Exportar datos",
-    "privacy.exportValue": "Próximamente.",
     "privacy.deletion": "Eliminar la cuenta",
     "privacy.deletionWrite": "Escríbenos y eliminaremos todo.",
     "privacy.deletionContact": "Contacta a soporte.",
@@ -263,8 +259,6 @@ export const SETTINGS_MESSAGES = defineMessages(
 
     "privacy.storage": "Armazenamento",
     "privacy.storageValue": "Todos os seus dados são guardados com segurança na nuvem.",
-    "privacy.export": "Exportar dados",
-    "privacy.exportValue": "Em breve.",
     "privacy.deletion": "Excluir a conta",
     "privacy.deletionWrite": "Escreva para nós e apagaremos tudo.",
     "privacy.deletionContact": "Fale com o suporte.",

@@ -6,11 +6,12 @@ import { PreferencesCard } from "./PreferencesCard";
 import { SetupCard } from "./SetupCard";
 import { PrivacyCard } from "./PrivacyCard";
 import { AboutCard } from "./AboutCard";
+import { ExportCard } from "../../export/components/ExportCard";
 import { useUserDoc } from "../../../hooks/useUserDoc";
 import { boxed } from "../../../stories/decorators";
 import { hookDefaults } from "../../../stories/fixtures/hookDefaults";
 
-/** The six cards of Settings › General. Each reads the mocked user doc on its own. */
+/** The cards of Settings › General. Each reads the mocked user doc on its own. */
 function General() {
   return (
     <div
@@ -28,6 +29,7 @@ function General() {
       </div>
       <div style={{ display: "grid", gap: 16 }}>
         <SetupCard />
+        <ExportCard />
         <PrivacyCard />
         <AboutCard />
       </div>
@@ -45,11 +47,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const AllSix: Story = {};
+export const AllCards: Story = {};
 export const Account: Story = { render: () => <AccountCard />, decorators: [boxed(480)] };
 export const Currency: Story = { render: () => <CurrencyCard />, decorators: [boxed(480)] };
 export const Preferences: Story = { render: () => <PreferencesCard />, decorators: [boxed(480)] };
 export const Setup: Story = { render: () => <SetupCard />, decorators: [boxed(480)] };
+export const Export: Story = { render: () => <ExportCard />, decorators: [boxed(480)] };
 export const Privacy: Story = { render: () => <PrivacyCard />, decorators: [boxed(480)] };
 export const About: Story = { render: () => <AboutCard />, decorators: [boxed(480)] };
 /** Before the user doc arrives. */

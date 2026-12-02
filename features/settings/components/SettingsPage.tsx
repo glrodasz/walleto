@@ -11,6 +11,7 @@ import { CurrencyCard } from "./CurrencyCard";
 import { PreferencesCard } from "./PreferencesCard";
 import { SetupCard } from "./SetupCard";
 import { PrivacyCard } from "./PrivacyCard";
+import { ExportCard } from "../../export/components/ExportCard";
 import { AboutCard } from "./AboutCard";
 import { CategoriesSettings } from "./CategoriesSettings";
 import { TagsSettings } from "./TagsSettings";
@@ -60,6 +61,7 @@ export function SettingsPage() {
           </div>
           <div className="column">
             <SetupCard />
+            <ExportCard />
             <PrivacyCard />
             <AboutCard />
           </div>
