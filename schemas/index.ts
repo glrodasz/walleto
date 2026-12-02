@@ -188,7 +188,7 @@ export const RecurrentTransactionInputSchema = z
     accountId: z.string().min(1).optional(),
     name: z.string().min(1).max(100).trim(),
     amount: z.number().positive(),
-    /** The bottom of a variable expense's band; `amount` is its top. */
+    /** The bottom of a variable amount's band; `amount` is its top. */
     amountFloor: z.number().positive().optional(),
     currency: CurrencySchema,
     chargedAmount: z.number().positive().optional(),
@@ -266,7 +266,7 @@ export const TransactionInputSchema = z
     accountId: z.string().min(1).optional(),
     name: z.string().min(1).max(100).trim(),
     amount: z.number().positive(),
-    /** The bottom of a variable expense's band; `amount` is its top. */
+    /** The bottom of a variable amount's band; `amount` is its top. */
     amountFloor: z.number().positive().optional(),
     currency: CurrencySchema,
     chargedAmount: z.number().positive().optional(),

@@ -200,8 +200,13 @@ export const DOMAIN_MESSAGES = defineMessages(
     "modal.editItem": "Edit the recurring item",
     "modal.direction": "Direction",
     "modal.variable": "Amount varies",
-    "modal.variableHint": "For expenses that change each time, with a minimum and a maximum.",
-    "modal.variableHintRow": "Untick it and enter what you really spent to confirm this payment.",
+    "modal.variableHint.EXPENSE":
+      "For expenses that change each time, with a minimum and a maximum.",
+    "modal.variableHint.INCOME": "For income that changes each time, with a minimum and a maximum.",
+    "modal.variableHintRow.EXPENSE":
+      "Untick it and enter what you really spent to confirm this payment.",
+    "modal.variableHintRow.INCOME":
+      "Untick it and enter what you really received to confirm this income.",
     "modal.amountFrom": "From",
     "modal.amountUpTo": "Up to",
     "modal.spread": "Reflect it as a monthly amount",
@@ -251,12 +256,16 @@ export const DOMAIN_MESSAGES = defineMessages(
     "modal.addToPlan": "Add to plan",
 
     "pending.title": "To confirm",
-    "pending.subtitle": "These periods are over. Enter what you really spent, or keep the range.",
+    "pending.subtitle.EXPENSE":
+      "These periods are over. Enter what you really spent, or keep the range.",
+    "pending.subtitle.INCOME":
+      "These periods are over. Enter what you really received, or keep the range.",
     "pending.confirm": "Confirm amount",
     "pending.keep": "Keep it variable",
     "pending.showOlder": { one: "Show {count} older period", other: "Show {count} older periods" },
     "confirm.title": "Confirm {name}",
-    "confirm.amount": "What you really spent",
+    "confirm.amount.EXPENSE": "What you really spent",
+    "confirm.amount.INCOME": "What you really received",
     "confirm.planned": "You planned {range} for {period}.",
     "confirm.save": "Confirm",
     "confirm.error": "Enter an amount greater than zero",
@@ -443,9 +452,12 @@ export const DOMAIN_MESSAGES = defineMessages(
     "modal.editItem": "Editar el elemento recurrente",
     "modal.direction": "Dirección",
     "modal.variable": "El monto varía",
-    "modal.variableHint": "Para gastos variables que tienen un mínimo y un máximo.",
-    "modal.variableHintRow":
+    "modal.variableHint.EXPENSE": "Para gastos variables que tienen un mínimo y un máximo.",
+    "modal.variableHint.INCOME": "Para ingresos variables que tienen un mínimo y un máximo.",
+    "modal.variableHintRow.EXPENSE":
       "Desmárcalo y escribe lo que gastaste de verdad para confirmar este pago.",
+    "modal.variableHintRow.INCOME":
+      "Desmárcalo y escribe lo que recibiste de verdad para confirmar este ingreso.",
     "modal.amountFrom": "Desde",
     "modal.amountUpTo": "Hasta",
     "modal.spread": "Reflejarlo como un monto mensual",
@@ -495,8 +507,10 @@ export const DOMAIN_MESSAGES = defineMessages(
     "modal.addToPlan": "Agregar al plan",
 
     "pending.title": "Por confirmar",
-    "pending.subtitle":
+    "pending.subtitle.EXPENSE":
       "Estos períodos terminaron. Escribe lo que gastaste de verdad o deja el rango.",
+    "pending.subtitle.INCOME":
+      "Estos períodos terminaron. Escribe lo que recibiste de verdad o deja el rango.",
     "pending.confirm": "Confirmar monto",
     "pending.keep": "Dejarlo variable",
     "pending.showOlder": {
@@ -504,7 +518,8 @@ export const DOMAIN_MESSAGES = defineMessages(
       other: "Ver {count} períodos anteriores",
     },
     "confirm.title": "Confirmar {name}",
-    "confirm.amount": "Lo que gastaste de verdad",
+    "confirm.amount.EXPENSE": "Lo que gastaste de verdad",
+    "confirm.amount.INCOME": "Lo que recibiste de verdad",
     "confirm.planned": "Planeaste {range} para {period}.",
     "confirm.save": "Confirmar",
     "confirm.error": "Escribe un monto mayor que cero",
@@ -691,9 +706,12 @@ export const DOMAIN_MESSAGES = defineMessages(
     "modal.editItem": "Editar o item recorrente",
     "modal.direction": "Direção",
     "modal.variable": "O valor varia",
-    "modal.variableHint": "Para despesas variáveis que têm um mínimo e um máximo.",
-    "modal.variableHintRow":
+    "modal.variableHint.EXPENSE": "Para despesas variáveis que têm um mínimo e um máximo.",
+    "modal.variableHint.INCOME": "Para receitas variáveis que têm um mínimo e um máximo.",
+    "modal.variableHintRow.EXPENSE":
       "Desmarque e digite o que você realmente gastou para confirmar este pagamento.",
+    "modal.variableHintRow.INCOME":
+      "Desmarque e digite o que você realmente recebeu para confirmar esta receita.",
     "modal.amountFrom": "De",
     "modal.amountUpTo": "Até",
     "modal.spread": "Refletir como um valor mensal",
@@ -743,8 +761,10 @@ export const DOMAIN_MESSAGES = defineMessages(
     "modal.addToPlan": "Adicionar ao plano",
 
     "pending.title": "A confirmar",
-    "pending.subtitle":
+    "pending.subtitle.EXPENSE":
       "Estes períodos terminaram. Digite o que você realmente gastou ou mantenha a faixa.",
+    "pending.subtitle.INCOME":
+      "Estes períodos terminaram. Digite o que você realmente recebeu ou mantenha a faixa.",
     "pending.confirm": "Confirmar valor",
     "pending.keep": "Deixar variável",
     "pending.showOlder": {
@@ -752,7 +772,8 @@ export const DOMAIN_MESSAGES = defineMessages(
       other: "Ver {count} períodos anteriores",
     },
     "confirm.title": "Confirmar {name}",
-    "confirm.amount": "O que você realmente gastou",
+    "confirm.amount.EXPENSE": "O que você realmente gastou",
+    "confirm.amount.INCOME": "O que você realmente recebeu",
     "confirm.planned": "Você planejou {range} para {period}.",
     "confirm.save": "Confirmar",
     "confirm.error": "Digite um valor maior que zero",

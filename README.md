@@ -115,7 +115,7 @@ pockets minus debts, where you stand today).
 
 USD, EUR, MXN, GBP, SEK, CHF, JPY and COP are supported (yen and pesos without decimals).
 Exchange rates come from one API route with a 12-hour server cache and a daily mirror in Firestore
-as a fallback; the browser keeps them for 24 hours. Variable expenses (groceries at €400–600) store
+as a fallback; the browser keeps them for 24 hours. Variable expenses (groceries at €400–600) and variable incomes (freelance work) store
 a band, and every total follows the Best / Average / Worst scenario you pick in the header.
 
 ### Worth

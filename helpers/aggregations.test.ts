@@ -85,6 +85,25 @@ describe("convertedAmount", () => {
     expect(convertedBand(makeItem("MONTHLY", 15, "cat1"), USD)).toBeNull();
   });
 
+  it("counts a variable income the other way round: Worst is the bottom of its band", () => {
+    const freelance = {
+      ...makeItem("MONTHLY", 2500, "cat1", "USD", { domain: "INCOME" }),
+      amountFloor: 1500,
+    };
+    const groceries = { ...makeItem("MONTHLY", 600, "cat1"), amountFloor: 400 };
+    expect(convertedAmount(freelance, USD)).toBe(1500);
+    expect(convertedAmount(freelance, { ...USD, scenario: "top" })).toBe(1500);
+    expect(convertedAmount(freelance, { ...USD, scenario: "average" })).toBe(2000);
+    expect(convertedAmount(freelance, { ...USD, scenario: "floor" })).toBe(2500);
+    // The band itself still reads low to high, whatever the scenario.
+    expect(convertedBand(freelance, USD)).toEqual({ floor: 1500, top: 2500 });
+    // Worst case leaves the least; best case the most.
+    const flow = (scenario: "floor" | "top") =>
+      computeFlow({ INCOME: [freelance], EXPENSE: [groceries] }, { ...USD, scenario }).net;
+    expect(flow("top")).toBe(900);
+    expect(flow("floor")).toBe(2100);
+  });
+
   it("converts a foreign-currency amount into the target", () => {
     const item = makeItem("MONTHLY", 4000, "cat1", "COP");
     expect(convertedAmount(item, USD_REAL)).toBeCloseTo(1);

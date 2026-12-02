@@ -2,13 +2,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ScenarioPicker } from "./ScenarioPicker";
 
 const openMenu = () =>
-  fireEvent.click(screen.getByRole("button", { name: "Variable expenses count at Worst" }));
+  fireEvent.click(screen.getByRole("button", { name: "Variable amounts count at Worst" }));
 
 describe("ScenarioPicker", () => {
   it("names the saved pick on the pill", () => {
     render(<ScenarioPicker value="top" onChange={jest.fn()} />);
     expect(
-      screen.getByRole("button", { name: "Variable expenses count at Worst" })
+      screen.getByRole("button", { name: "Variable amounts count at Worst" })
     ).toHaveTextContent("Worst");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
@@ -16,7 +16,7 @@ describe("ScenarioPicker", () => {
   it("offers Best / Average / Worst with the saved one checked, and says what they mean", () => {
     render(<ScenarioPicker value="top" onChange={jest.fn()} />);
     openMenu();
-    expect(screen.getByRole("menu", { name: "Variable expenses count at" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "Variable amounts count at" })).toBeInTheDocument();
     expect(screen.getByRole("menuitemradio", { name: "Worst" })).toHaveAttribute(
       "aria-checked",
       "true"
@@ -25,7 +25,7 @@ describe("ScenarioPicker", () => {
       "aria-checked",
       "false"
     );
-    expect(screen.getByText(/Best uses the low end/)).toBeInTheDocument();
+    expect(screen.getByText(/Best counts the low end/)).toBeInTheDocument();
   });
 
   it("shows the pick at once, saves it and closes", () => {
@@ -36,7 +36,7 @@ describe("ScenarioPicker", () => {
     expect(onChange).toHaveBeenCalledWith("floor");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Variable expenses count at Best" })
+      screen.getByRole("button", { name: "Variable amounts count at Best" })
     ).toBeInTheDocument();
   });
 
@@ -55,7 +55,7 @@ describe("ScenarioPicker", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Average" }));
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Variable expenses count at Worst" })
+        screen.getByRole("button", { name: "Variable amounts count at Worst" })
       ).toBeInTheDocument()
     );
   });
@@ -74,7 +74,7 @@ describe("ScenarioPicker", () => {
     const notPrevented = fireEvent.keyDown(option, { key: "Tab", shiftKey: true });
     expect(notPrevented).toBe(true);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Variable expenses count at Worst" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Variable amounts count at Worst" })).toHaveFocus();
   });
 
   it("stays open while the menu scrolls itself, and closes when the page does", () => {

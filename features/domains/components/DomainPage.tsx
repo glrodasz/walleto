@@ -83,7 +83,7 @@ import { useLocalPreference } from "../../../hooks/useLocalPreference";
 import { usePreferences } from "../../../hooks/usePreferences";
 import { deleteTransaction, updateTransaction } from "../../../hooks/useTransactions";
 import { useUserDoc } from "../../../hooks/useUserDoc";
-import { pendingConfirmations } from "../../../helpers/variable";
+import { canVary, pendingConfirmations } from "../../../helpers/variable";
 import { toDate } from "../../../helpers/chartData";
 import { hiddenCategoryIds, hiddenItemIds, hiddenRowReasons } from "../../../helpers/hidden";
 import {
@@ -205,7 +205,7 @@ export function DomainPage({ domain }: Props) {
   // Investments and savings read their whole ledger: a value check is
   // measured against everything paid in before it, not just the bars' window.
   // Elsewhere it reaches back far enough for a spread item's slices to find
-  // the payment they spread, and for a variable expense's average to see the
+  // the payment they spread, and for a variable item's average to see the
   // six months before the one on screen. Every figure below filters by month
   // anyway, so nothing else moves.
   const lookback = useMemo(() => {
@@ -679,15 +679,15 @@ export function DomainPage({ domain }: Props) {
     updateCategory(category.id, { hiddenFromChart: !category.hiddenFromChart }).catch((err) =>
       console.error("Failed to update category:", err)
     );
-  // Variable expenses whose period is over and still read as a range. Only
-  // expenses carry bands; Settings can turn the asking off altogether.
+  // Variable expenses or incomes whose period is over and still read as a
+  // range. Settings can turn the asking off altogether.
   const { userDoc } = useUserDoc();
   const pending = useMemo(
     () =>
       pendingConfirmations(
         transactions,
         items,
-        domain === "EXPENSE" && userDoc?.confirmVariableExpenses !== false,
+        canVary(domain) && userDoc?.confirmVariableExpenses !== false,
         now
       ),
     [transactions, items, domain, userDoc?.confirmVariableExpenses, now]
@@ -879,7 +879,7 @@ export function DomainPage({ domain }: Props) {
       title={common(`domain.${domain}`)}
       subtitle={t(`page.subtitle.${domain}`)}
       domain={domain}
-      scenario={domain === "EXPENSE"}
+      scenario={canVary(domain)}
     >
       {error && <ErrorState error={error} />}
 

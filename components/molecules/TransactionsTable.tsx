@@ -409,7 +409,7 @@ function TransactionListRow({
   // It names the payment it spreads and the months that payment covers, so
   // a slice of last year's renewal reads apart from this year's.
   const share = isSyntheticRow(t);
-  // Any row of a variable expense: an estimate still to confirm, one kept
+  // Any row of a variable expense or income: an estimate still to confirm, one kept
   // variable, or a confirmed bill of an item whose amount is a band.
   const variable =
     t.amountFloor !== undefined || t.keepVariable === true || item?.amountFloor !== undefined;
@@ -458,7 +458,7 @@ function TransactionListRow({
   // big (the charged amount when it was charged in that currency), the
   // original small underneath. Same currency: one figure, nothing repeated.
   const foreign = t.currency !== ctx.target;
-  // A variable expense not yet confirmed reads as its band, both ends.
+  // A variable amount not yet confirmed reads as its band, both ends.
   const band = convertedBand(t, ctx);
   const native =
     t.amountFloor !== undefined
