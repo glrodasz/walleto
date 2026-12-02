@@ -7,8 +7,9 @@ import { SettingsCard } from "./SettingsCard";
 import { SettingsRow } from "./SettingsRow";
 
 /**
- * What happens to the data. Export and deletion are not self-service yet,
- * so the rows say so instead of promising a button that does nothing.
+ * What happens to the data. Deletion is not self-service yet, so the row
+ * says so instead of promising a button that does nothing. Export has its
+ * own card (features/export).
  */
 export function PrivacyCard() {
   const support = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
@@ -21,7 +22,6 @@ export function PrivacyCard() {
       icon={Shield}
     >
       <SettingsRow label={tr("privacy.storage")} value={tr("privacy.storageValue")} />
-      <SettingsRow label={tr("privacy.export")} value={tr("privacy.exportValue")} />
       <SettingsRow
         label={tr("privacy.deletion")}
         value={support ? tr("privacy.deletionWrite") : tr("privacy.deletionContact")}
