@@ -207,6 +207,11 @@ export interface RecurrentTransaction {
   startDate: Timestamp;
   endDate?: Timestamp;
   nextOccurrence?: Timestamp;
+  /**
+   * Server-only: the materializer has written every occurrence up to here,
+   * so it only checks what came after. Dropped when the schedule changes.
+   */
+  materializedThrough?: Timestamp;
   active: boolean;
   /** Kept out of every dashboard number and list; domain pages still show it. */
   hiddenFromDashboard?: boolean;

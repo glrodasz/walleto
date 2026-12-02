@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { db } from "../firebase/client";
@@ -14,20 +14,21 @@ import type {
 export function useRecurrentTransactions(domain?: Domain) {
   const { user } = useUser();
   const { ready } = useFirebaseAuth();
-  const [items, setItems] = useState<RecurrentTransaction[]>([]);
+  const [allItems, setItems] = useState<RecurrentTransaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     if (!ready || !user?.sub) return;
 
-    const constraints = [
+    // Every caller listens to the same query, whatever its domain, and
+    // filters in memory: the SDK shares one listener between identical
+    // queries, so a page that needs five domains reads each item once.
+    const q = query(
+      collection(db, "recurrentTransactions"),
       where("userId", "==", user.sub),
-      where("active", "==", true),
-      ...(domain ? [where("domain", "==", domain)] : []),
-    ];
-
-    const q = query(collection(db, "recurrentTransactions"), ...constraints);
+      where("active", "==", true)
+    );
     return onSnapshot(
       q,
       (snap) => {
@@ -41,7 +42,12 @@ export function useRecurrentTransactions(domain?: Domain) {
         setLoading(false);
       }
     );
-  }, [ready, user?.sub, domain]);
+  }, [ready, user?.sub]);
+
+  const items = useMemo(
+    () => (domain ? allItems.filter((i) => i.domain === domain) : allItems),
+    [allItems, domain]
+  );
 
   const create = async (input: RecurrentTransactionInput): Promise<string> => {
     const res = await fetch("/api/recurrent-transactions", {

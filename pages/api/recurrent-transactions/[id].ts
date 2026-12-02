@@ -153,6 +153,8 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
         nextOccurrence: next
           ? admin.firestore.Timestamp.fromDate(next)
           : admin.firestore.FieldValue.delete(),
+        // The new schedule's past occurrences have not been written yet.
+        materializedThrough: admin.firestore.FieldValue.delete(),
       };
     }
 

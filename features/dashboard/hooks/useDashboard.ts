@@ -16,6 +16,7 @@ import {
 import type { MoneyContext } from "../../../helpers";
 import { hiddenItemIds, withoutHidden } from "../../../helpers/hidden";
 import { monthWindows } from "../../domains/helpers/months";
+import { INCEPTION } from "../../investments/helpers/valuation";
 import { cashFlowSeries } from "../helpers/cashFlowSeries";
 import type { CashFlowGroupBy } from "../helpers/cashFlowSeries";
 import type { Domain, Language, Transaction } from "../../../types";
@@ -83,26 +84,30 @@ export function useDashboard({ period, groupBy }: Options) {
   );
   const income = useDomainTransactions("INCOME", chartStart);
   const expense = useDomainTransactions("EXPENSE", chartStart);
-  const investment = useDomainTransactions("INVESTMENT", chartStart);
-  const saving = useDomainTransactions("SAVING", chartStart);
-  const debt = useDomainTransactions("DEBT", chartStart);
-  const txByDomain = useMemo<Record<Domain, Transaction[]>>(
-    () => ({
+  // The net-worth card already listens to these three ledgers whole; asking
+  // for the same query shares its listener instead of reading the chart's
+  // months a second time.
+  const investment = useDomainTransactions("INVESTMENT", INCEPTION);
+  const saving = useDomainTransactions("SAVING", INCEPTION);
+  const debt = useDomainTransactions("DEBT", INCEPTION);
+  const txByDomain = useMemo<Record<Domain, Transaction[]>>(() => {
+    const inChart = (t: Transaction) => t.occurredAt.toDate() >= chartStart;
+    return {
       INCOME: withoutHidden(income.transactions, hiddenItems),
       EXPENSE: withoutHidden(expense.transactions, hiddenItems),
-      INVESTMENT: withoutHidden(investment.transactions, hiddenItems),
-      SAVING: withoutHidden(saving.transactions, hiddenItems),
-      DEBT: withoutHidden(debt.transactions, hiddenItems).filter(countsInMonth),
-    }),
-    [
-      income.transactions,
-      expense.transactions,
-      investment.transactions,
-      saving.transactions,
-      debt.transactions,
-      hiddenItems,
-    ]
-  );
+      INVESTMENT: withoutHidden(investment.transactions.filter(inChart), hiddenItems),
+      SAVING: withoutHidden(saving.transactions.filter(inChart), hiddenItems),
+      DEBT: withoutHidden(debt.transactions.filter(inChart), hiddenItems).filter(countsInMonth),
+    };
+  }, [
+    income.transactions,
+    expense.transactions,
+    investment.transactions,
+    saving.transactions,
+    debt.transactions,
+    hiddenItems,
+    chartStart,
+  ]);
   const { ctx, target, fxStale, fxMissing, setDisplayCurrency } = useMoneyContext();
   // One flag per section, so each card shows as soon as its own data lands
   // instead of waiting on the slowest of the dashboard's queries.

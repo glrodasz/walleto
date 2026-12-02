@@ -44,11 +44,21 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     .where("active", "==", true)
     .get();
 
+  // An item already checked up to `materializedThrough` only needs what came
+  // after it; without the mark (new item, changed schedule) the whole window.
+  const from = (item: RecurrentTransaction) => {
+    const start = item.frequency === "ONE_TIME" ? item.startDate.toDate() : windowStart(item);
+    const through = item.materializedThrough?.toDate();
+    return through && through > start ? through : start;
+  };
+
   const pending: { ref: FirebaseFirestore.DocumentReference; doc: Record<string, unknown> }[] = [];
+  const toMark: FirebaseFirestore.DocumentReference[] = [];
   for (const d of itemsSnap.docs) {
     const item = { id: d.id, ...d.data() } as RecurrentTransaction;
-    const from = item.frequency === "ONE_TIME" ? item.startDate.toDate() : windowStart(item);
-    for (const occ of materializeOccurrences(item, from, now)) {
+    const occurrences = materializeOccurrences(item, from(item), now);
+    if (occurrences.length > 0 || !item.materializedThrough) toMark.push(d.ref);
+    for (const occ of occurrences) {
       pending.push({
         ref: db.collection("transactions").doc(occ.id),
         doc: {
@@ -61,7 +71,19 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     }
   }
 
+  // Marked last: a run that fails midway leaves the items unmarked and the
+  // next one checks them again.
+  const markChecked = async () => {
+    const mark = { materializedThrough: admin.firestore.Timestamp.fromDate(now) };
+    for (let i = 0; i < toMark.length; i += BATCH_LIMIT) {
+      const batch = db.batch();
+      for (const ref of toMark.slice(i, i + BATCH_LIMIT)) batch.update(ref, mark);
+      await batch.commit();
+    }
+  };
+
   if (pending.length === 0) {
+    await markChecked();
     return res.status(200).json({ created: 0, existing: 0 });
   }
 
@@ -83,6 +105,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     }
     await batch.commit();
   }
+  await markChecked();
 
   return res.status(200).json({ created: missing.length, existing: existingIds.size });
 });

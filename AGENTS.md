@@ -353,6 +353,8 @@ useEffect(() => {
 }, [ready, user?.sub]);
 ```
 
+**Listeners** — `useRecurrentTransactions(domain?)` always listens to the user's whole active plan and filters by domain in memory: identical queries share one listener in the SDK, so a page asking for five domains reads each item once. The dashboard asks for the INVESTMENT / SAVING / DEBT ledgers from `INCEPTION`, the same query the net-worth card uses, and cuts them to the chart's months in memory. **Materializer** — `materializedThrough` on an item is how far `/api/transactions/materialize` has checked; a run only reads what came after it, and a schedule change in the PATCH drops it.
+
 **Writes** — always a `fetch` to an API route. The client never writes directly to Firestore, even if the rules allow it. That's why there's no latency compensation: the screen only changes when the listener returns the server's copy, and on mobile that can take up to a remount. Boolean flags toggled with a tap (`hiddenFromDashboard`, `hiddenFromChart`, `essential`…) go through `hooks/useOptimisticPatches` inside `useRecurrentTransactions` / `useCategories`: they paint instantly and the override drops when a snapshot matches (or reverts if the write fails). The snapshot is still the source of truth; dates and `null` are not applied optimistically.
 
 **Fast loading** (don't undo this without measuring):
