@@ -4,6 +4,7 @@ const getSessionMock = jest.fn();
 const collectionMock = jest.fn();
 const getAllMock = jest.fn();
 const batchSetMock = jest.fn();
+const batchUpdateMock = jest.fn();
 const batchCommitMock = jest.fn().mockResolvedValue(undefined);
 
 jest.mock("../../../lib/auth0", () => ({
@@ -20,7 +21,11 @@ jest.mock("../../../firebase/admin", () => ({
       jest.fn(() => ({
         collection: collectionMock,
         getAll: getAllMock,
-        batch: jest.fn(() => ({ set: batchSetMock, commit: batchCommitMock })),
+        batch: jest.fn(() => ({
+          set: batchSetMock,
+          update: batchUpdateMock,
+          commit: batchCommitMock,
+        })),
       })),
       {
         FieldValue: { serverTimestamp: jest.fn(() => "SERVER_TIMESTAMP") },
@@ -52,7 +57,7 @@ const wireItems = (items: { id: string; data: Record<string, unknown> }[]) => {
       return {
         where: jest.fn().mockReturnThis(),
         get: jest.fn().mockResolvedValue({
-          docs: items.map((i) => ({ id: i.id, data: () => i.data })),
+          docs: items.map((i) => ({ id: i.id, ref: { id: i.id }, data: () => i.data })),
         }),
       };
     }
@@ -175,5 +180,57 @@ describe("POST /api/transactions/materialize", () => {
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({ created: 0, existing: 0 });
     expect(getAllMock).not.toHaveBeenCalled();
+  });
+
+  it("marks an item as checked, so the next run does not read its past again", async () => {
+    wireItems([monthlyItem]);
+    getAllMock.mockImplementation((...refs: { id: string }[]) =>
+      Promise.resolve(refs.map((ref) => ({ ref, exists: true })))
+    );
+
+    await handler({ method: "POST" } as NextApiRequest, mockRes());
+
+    expect(batchUpdateMock).toHaveBeenCalledTimes(1);
+    const [ref, mark] = batchUpdateMock.mock.calls[0];
+    expect(ref.id).toBe("item1");
+    expect(mark).toEqual({ materializedThrough: { __ts: expect.any(String) } });
+  });
+
+  it("reads nothing for an item already checked with no occurrence since", async () => {
+    wireItems([
+      {
+        id: "item1",
+        data: { ...monthlyItem.data, materializedThrough: ts(new Date().toISOString()) },
+      },
+    ]);
+
+    const res = mockRes();
+    await handler({ method: "POST" } as NextApiRequest, res);
+
+    expect(res.json).toHaveBeenCalledWith({ created: 0, existing: 0 });
+    expect(getAllMock).not.toHaveBeenCalled();
+    expect(batchUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it("only writes the occurrences after the mark", async () => {
+    // Monthly, last checked 40 days ago: one or two occurrences since, never six.
+    const checked = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000);
+    wireItems([
+      {
+        id: "item1",
+        data: { ...monthlyItem.data, materializedThrough: ts(checked.toISOString()) },
+      },
+    ]);
+    getAllMock.mockImplementation((...refs: { id: string }[]) =>
+      Promise.resolve(refs.map((ref) => ({ ref, exists: false })))
+    );
+
+    const res = mockRes();
+    await handler({ method: "POST" } as NextApiRequest, res);
+
+    const { created } = (res.json as jest.Mock).mock.calls[0][0];
+    expect(created).toBeGreaterThanOrEqual(1);
+    expect(created).toBeLessThanOrEqual(2);
+    expect(batchUpdateMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -183,7 +183,12 @@ describe("PATCH /api/recurrent-transactions/[id]", () => {
     await handler(patchReq({ frequency: "ONE_TIME" }), res);
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ frequency: "ONE_TIME", nextOccurrence: "DELETE_FIELD" })
+      expect.objectContaining({
+        frequency: "ONE_TIME",
+        nextOccurrence: "DELETE_FIELD",
+        // The materializer checks the new schedule from scratch.
+        materializedThrough: "DELETE_FIELD",
+      })
     );
   });
 
