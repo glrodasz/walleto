@@ -2,7 +2,7 @@
 
 Conventions for **walleto**. The general rule: **small files with a single responsibility**, so every piece can be tested on its own and read at a glance.
 
-Stack: Next.js 15 (Pages Router) · strict TypeScript · Firestore + `firebase-admin` · Auth0 · Zod · styled-jsx · Jest · pnpm 9.
+Stack: Next.js 15 (Pages Router; `app/` holds only the MCP server's two route handlers) · strict TypeScript · Firestore + `firebase-admin` · Auth0 · Zod · styled-jsx · Jest · pnpm 9.
 
 ---
 
@@ -56,6 +56,7 @@ helpers/money.ts                  formatAmount / formatCompact / formatNative �
 helpers/i18n.ts                   languages (en, es), INTL_LOCALE, defineMessages / translate (plurals via
                                   Intl.PluralRules); which language comes from i18n/locale.ts — see §3.7
 helpers/recurrence.ts             next occurrence by Frequency
+helpers/exchangeRates.ts          server only: today's rates (12h cache → upstream → Firestore mirror), for /api/currencies and the MCP tools
 helpers/seedDefaultCategories.ts  default categories
 ```
 
@@ -194,6 +195,12 @@ features/
                 essentials and debts, with unemployment benefit while it lasts — RunwayCard + EmergencyPanel
                 (the emergency plan lives in the user doc, hooks/useEmergencyPlan). Like the dashboard, it leaves out
                 `hiddenFromDashboard` items
+  mcp/          the remote MCP server (`/api/mcp`, read-only): an assistant reads the signed-in user's plan, activity,
+                worth and runway. The two routes live in `app/` (Route Handlers: `mcp-handler` speaks Web
+                `Request`/`Response`, which `pages/api` doesn't); `server/` is the wiring (Auth0 access token verified
+                with `jose`, audience = the MCP URL; `loadData` reads only the caller's docs with equality filters) and
+                `helpers/` builds each tool's result from the same helpers as the screens (`computeFlow`,
+                `domainValueRows`, `runwayMonths`), so the numbers match. Setup and client steps: `docs/mcp-server.md`
   create/       CreateLauncher — the floating "+" button and its sheet (one-off payment, recurring, or an account's value?)
 ```
 

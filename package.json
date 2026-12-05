@@ -33,8 +33,11 @@
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "^3.5.0",
+    "@modelcontextprotocol/server": "^2",
     "firebase": "^10.14.1",
     "firebase-admin": "^12.6.0",
+    "jose": "^6",
+    "mcp-handler": "^2",
     "next": "^15.5.29",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
