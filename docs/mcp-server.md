@@ -102,13 +102,14 @@ Cursor, VS Code and Gemini CLI take the same URL. For a stdio-only client: `npx 
 
 ## If it doesn't connect
 
-| Symptom                                                    | Cause                                                                                                       |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Auth0 error "Service not found: https://…/api/mcp"         | The API identifier isn't exactly the MCP URL, or the Resource Parameter Compatibility Profile is off        |
-| Client says it can't register                              | DCR (and CIMD) are off in Settings › Advanced                                                               |
-| Auth0 login shows no Google button                         | The connection isn't promoted to domain level                                                               |
-| Connected, but every call answers 403 `insufficient_scope` | `walleto:read` isn't defined on the API or isn't in the default permissions for third-party applications    |
-| 401 after signing in                                       | The token's audience isn't this URL: check `AUTH0_BASE_URL` / `MCP_RESOURCE_URL` against the API identifier |
+| Symptom                                                    | Cause                                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Auth0 error "Service not found: https://…/api/mcp"         | The API identifier isn't exactly the MCP URL, or the Resource Parameter Compatibility Profile is off          |
+| Client says it can't register                              | DCR (and CIMD) are off in Settings › Advanced                                                                 |
+| Auth0 login shows no Google button                         | The connection isn't promoted to domain level                                                                 |
+| Connected, but every call answers 403 `insufficient_scope` | `walleto:read` isn't defined on the API or isn't in the default permissions for third-party applications      |
+| Asked to sign in again every day                           | The client didn't get a refresh token: check **Allow Offline Access** on the API, or raise its token lifetime |
+| 401 after signing in                                       | The token's audience isn't this URL: check `AUTH0_BASE_URL` / `MCP_RESOURCE_URL` against the API identifier   |
 
 Registrations are logged in Auth0 › Monitoring › Logs (`type:sapi AND description:"Dynamic client registration"`).
 
