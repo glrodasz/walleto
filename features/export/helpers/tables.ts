@@ -57,6 +57,10 @@ function resolvers(lookups: ExportLookups) {
  * first. Amounts are positive, as logged; Type and Movement say which way the
  * money went. A variable row still estimated carries its band: Amount is the
  * top, Lowest estimate the bottom.
+ *
+ * SKIPPED rows are left out: that status is the soft delete (a payment removed
+ * from Activity, or an old schedule's rows after the item changed cadence),
+ * so the app never lists them and the file must not either.
  */
 export function activityTable(
   transactions: Transaction[],
@@ -88,6 +92,7 @@ export function activityTable(
   ];
 
   const dated = transactions
+    .filter((tx) => tx.status !== "SKIPPED")
     .map((tx) => ({ tx, day: isoDay(tx.occurredAt.toDate(), timeZone) }))
     .filter(({ day }) => day >= range.from && day <= range.to)
     .sort((a, b) => a.day.localeCompare(b.day) || a.tx.name.localeCompare(b.tx.name));

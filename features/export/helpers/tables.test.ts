@@ -38,6 +38,27 @@ describe("activityTable", () => {
     expect(header.slice(0, 5)).toEqual(["Fecha", "Mes", "Tipo", "Movimiento", "Nombre"]);
   });
 
+  it("leaves out removed payments, which the app never lists", () => {
+    // Bear went from monthly (39) to yearly (399): the monthly rows from the
+    // old schedule stay in the ledger as SKIPPED, sometimes more than one a day.
+    const bear = { name: "Bear", recurrentTransactionId: "bear", currency: "SEK" as const };
+    const rows = activityTable(
+      [
+        tx({ ...bear, id: "bear_2026-10-08", amount: 39, status: "SKIPPED" }),
+        tx({ ...bear, id: "bear_2026-10-09", amount: 39, status: "SKIPPED" }),
+        tx({ ...bear, id: "bear_2026-09-27", amount: 399, occurredAt: ts("2026-09-27T10:00:00Z") }),
+        tx({ name: "Pending bill", status: "PENDING" }),
+      ],
+      lookups,
+      range,
+      { language: "en" }
+    ).slice(1);
+    expect(rows.map((row) => [row[4], row[7], row[16]])).toEqual([
+      ["Bear", 399, "Paid"],
+      ["Pending bill", 50, "Pending"],
+    ]);
+  });
+
   it("resolves ids into the names the owner sees", () => {
     const [, row] = activityTable(
       [
