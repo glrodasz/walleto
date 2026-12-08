@@ -9,8 +9,29 @@ import { registerTools } from "../../../features/mcp/server/registerTools";
 import { verifyAccessToken } from "../../../features/mcp/server/verifyToken";
 import pkg from "../../../package.json";
 
+const origin = mcpResourceUrl()?.slice(0, -MCP_PATH.length);
+
+/**
+ * How a client may present the server: a title, a one-line description and
+ * the app's own icons. Not every client reads them (some show the domain's
+ * favicon instead), but those that do get Walleto's.
+ */
+const serverInfo = {
+  name: "walleto",
+  version: pkg.version,
+  title: "Walleto",
+  description: "Read your Walleto plan, activity, net worth and emergency runway. Read-only.",
+  ...(origin && {
+    websiteUrl: origin,
+    icons: [
+      { src: `${origin}/favicon.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+      { src: `${origin}/apple-touch-icon.png`, mimeType: "image/png", sizes: ["180x180"] },
+    ],
+  }),
+};
+
 const handler = createMcpHandler(registerTools, {
-  serverInfo: { name: "walleto", version: pkg.version },
+  serverInfo,
   instructions:
     "Walleto is a personal finance planner. Plan = the recurring items expected every month; Activity = the payments actually recorded; Worth = accounts and savings minus debts. Every figure is already converted to the currency named in the result. All tools are read-only.",
 });
@@ -27,7 +48,7 @@ async function mcp(req: Request): Promise<Response> {
     required: true,
     requiredScopes: [READ_SCOPE],
     resourceMetadataPath: RESOURCE_METADATA_PATH,
-    resourceUrl: resource.slice(0, -MCP_PATH.length),
+    resourceUrl: origin ?? resource.slice(0, -MCP_PATH.length),
   });
   return secured(req);
 }
