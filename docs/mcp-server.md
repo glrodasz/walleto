@@ -45,7 +45,8 @@ Dashboard › **Settings › Advanced**
 
 - Turn on **Resource Parameter Compatibility Profile** (MCP clients send `resource=…` instead of Auth0's `audience=…`).
 - Turn on **Include Issuer in Authorization Responses**.
-- Turn on **Dynamic Client Registration (DCR)**, so Claude and ChatGPT can register themselves. If the tenant offers **Client ID Metadata Documents (CIMD)**, turn that on as well: it is the newer method and Claude prefers it.
+- Turn on **Client ID Metadata Document Registration** and, right under it, **Dynamic CIMD Registration**. Claude identifies itself with a URL (`https://claude.ai/oauth/mcp-oauth-client-metadata`), and the second toggle is what lets Auth0 read that document on the first sign-in. This flow fails while any legacy Rule is active (Auth Pipeline › Rules); Actions are fine.
+- Turn on **Dynamic Client Registration (DCR)** too: ChatGPT and older clients register themselves that way.
 
 ### 3. Auth0: let those clients use the Google login
 
@@ -102,14 +103,15 @@ Cursor, VS Code and Gemini CLI take the same URL. For a stdio-only client: `npx 
 
 ## If it doesn't connect
 
-| Symptom                                                    | Cause                                                                                                         |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Auth0 error "Service not found: https://…/api/mcp"         | The API identifier isn't exactly the MCP URL, or the Resource Parameter Compatibility Profile is off          |
-| Client says it can't register                              | DCR (and CIMD) are off in Settings › Advanced                                                                 |
-| Auth0 login shows no Google button                         | The connection isn't promoted to domain level                                                                 |
-| Connected, but every call answers 403 `insufficient_scope` | `walleto:read` isn't defined on the API or isn't in the default permissions for third-party applications      |
-| Asked to sign in again every day                           | The client didn't get a refresh token: check **Allow Offline Access** on the API, or raise its token lifetime |
-| 401 after signing in                                       | The token's audience isn't this URL: check `AUTH0_BASE_URL` / `MCP_RESOURCE_URL` against the API identifier   |
+| Symptom                                                                                                     | Cause                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Auth0 error "Service not found: https://…/api/mcp"                                                          | The API identifier isn't exactly the MCP URL, or the Resource Parameter Compatibility Profile is off                                       |
+| Client says it can't register                                                                               | DCR (and CIMD) are off in Settings › Advanced                                                                                              |
+| Auth0 "Oops, something went wrong" with `Unknown client: https://claude.ai/oauth/mcp-oauth-client-metadata` | **Dynamic CIMD Registration** is off (Settings › Advanced). Or re-add the connector in Claude with OAuth client **Register automatically** |
+| Auth0 login shows no Google button                                                                          | The connection isn't promoted to domain level                                                                                              |
+| Connected, but every call answers 403 `insufficient_scope`                                                  | `walleto:read` isn't defined on the API or isn't in the default permissions for third-party applications                                   |
+| Asked to sign in again every day                                                                            | The client didn't get a refresh token: check **Allow Offline Access** on the API, or raise its token lifetime                              |
+| 401 after signing in                                                                                        | The token's audience isn't this URL: check `AUTH0_BASE_URL` / `MCP_RESOURCE_URL` against the API identifier                                |
 
 Registrations are logged in Auth0 › Monitoring › Logs (`type:sapi AND description:"Dynamic client registration"`).
 
