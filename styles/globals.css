@@ -37,6 +37,9 @@
      lighter in the dark palette), so the label only gains contrast. */
   --accent-hover: color-mix(in srgb, var(--accent) 84%, #000000);
   --on-accent: #ffffff;
+  /* The disc behind an avatar face: the drawings are black line art on white
+     skin, so it stays pale in both themes. */
+  --avatar-bg: #e6ecf5;
   --accent-hot: #e11d48;
   /* The sign of a figure (a net, a gain, a paid row). Never var(--accent):
      data-env repaints the accent per build, and a red staging accent read

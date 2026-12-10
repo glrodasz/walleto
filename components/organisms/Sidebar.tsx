@@ -20,6 +20,7 @@ import {
 } from "../atoms/Icons";
 import type { IconProps } from "../atoms/Icons";
 import { LOGOUT_HREF, useLogout } from "../../hooks/useLogout";
+import { useAvatar } from "../../hooks/useAvatar";
 import { useT } from "../../hooks/useT";
 import { NAVIGATION_MESSAGES } from "../../messages/navigation";
 
@@ -93,6 +94,7 @@ export function Sidebar() {
   const logout = useLogout();
   const { pathname } = useRouter();
   const { user } = useUser();
+  const avatar = useAvatar();
   const [moreOpen, setMoreOpen] = useState(false);
   const t = useT(NAVIGATION_MESSAGES);
 
@@ -146,7 +148,7 @@ export function Sidebar() {
 
         <div className="account">
           <div className="who">
-            <Avatar name={name} email={user?.email} />
+            <Avatar name={name} choice={avatar} />
             <span className="who-text">
               <span className="who-name">{name}</span>
               {user?.email && <span className="who-mail">{user.email}</span>}
@@ -221,7 +223,7 @@ export function Sidebar() {
             <BuildBadge />
           </div>
           <div className="more-account">
-            <Avatar name={name} email={user?.email} />
+            <Avatar name={name} choice={avatar} />
             <span className="who-text">
               <span className="who-name">{name}</span>
               {user?.email && <span className="who-mail">{user.email}</span>}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CURRENCIES, ICON_KEYS } from "../constants";
+import { AVATAR_FACES, AVATAR_HAIRS, CURRENCIES, ICON_KEYS } from "../constants";
 
 export const CurrencySchema = z.enum(CURRENCIES);
 
@@ -369,6 +369,11 @@ export const EmergencyPlanSchema = z.object({
   includeInvestments: z.boolean(),
 });
 
+export const AvatarChoiceSchema = z.object({
+  face: z.enum(AVATAR_FACES),
+  hair: z.enum(AVATAR_HAIRS),
+});
+
 export const UserUpdateSchema = z
   .object({
     mainCurrency: CurrencySchema.optional(),
@@ -387,6 +392,7 @@ export const UserUpdateSchema = z
     emergencyPlan: EmergencyPlanSchema.optional(),
     scenario: ScenarioSchema.optional(),
     confirmVariableExpenses: z.boolean().optional(),
+    avatar: AvatarChoiceSchema.optional(),
   })
   .refine((v) => Object.keys(v).length > 0, {
     message: "At least one field is required",

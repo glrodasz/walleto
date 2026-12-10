@@ -9,6 +9,7 @@
   "scripts": {
     "seed:global": "tsx scripts/firebase/firestoreSeedGlobalData.ts",
     "seed:user": "tsx scripts/firebase/firestoreSeedUserData.ts",
+    "avatars:generate": "node scripts/avatars/generateFaces.mjs",
     "firebase:deploy": "npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes",
     "dev": "next dev",
     "debug": "NODE_OPTIONS='--inspect' next dev",
@@ -45,6 +46,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@dicebear/core": "11.2.0",
+    "@dicebear/styles": "11.2.0",
     "@storybook/addon-a11y": "10.6.2",
     "@storybook/addon-docs": "10.6.2",
     "@storybook/nextjs": "10.6.2",

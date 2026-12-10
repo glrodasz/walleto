@@ -7,6 +7,7 @@ import { db } from "../firebase/client";
 import { useFirebaseAuth } from "./useFirebaseAuth";
 import { useLastSeen } from "./useLastSeen";
 import type {
+  AvatarChoice,
   Currency,
   DateFormat,
   DecimalSeparator,
@@ -36,6 +37,7 @@ export interface UserDoc {
   emergencyPlan?: EmergencyPlan;
   scenario?: Scenario;
   confirmVariableExpenses?: boolean;
+  avatar?: AvatarChoice;
   /** Stamped once a day by useLastSeen; read only by the admin dashboard. */
   lastSeenAt?: Timestamp | null;
   /** Written by /api/expense-drafts only. */

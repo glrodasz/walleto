@@ -1,41 +1,30 @@
-import { useEffect, useState } from "react";
-import { gravatarUrl } from "../../helpers/gravatar";
+import { avatarDataUri } from "../../helpers/avatar";
+import type { AvatarChoice } from "../../types";
 
 interface Props {
   name: string;
-  email?: string | null;
+  /** Which drawing to show; without one (nobody signed in yet) the initial stands in. */
+  choice?: AvatarChoice | null;
   size?: number;
 }
 
 /**
- * The person's Gravatar when they have one, falling back to their initial.
- * `gravatarUrl` asks Gravatar for a 404 instead of its default placeholder
- * for addresses with no avatar set, so the fallback is driven by the <img>
- * actually failing to load rather than guessed up front.
+ * The person's avatar: a drawing bundled with the app (helpers/avatar), so
+ * nothing about them is sent anywhere to show it. Decorative — whoever
+ * places it prints the name beside it.
  */
-export function Avatar({ name, email, size = 32 }: Props) {
-  const [imageFailed, setImageFailed] = useState(false);
-  useEffect(() => setImageFailed(false), [email]);
-
+export function Avatar({ name, choice, size = 32 }: Props) {
   const initial = name.trim().charAt(0).toUpperCase() || "?";
-  const src = email ? gravatarUrl(email, size * 2) : null;
-  const showImage = Boolean(src) && !imageFailed;
 
   return (
     <span
-      className="avatar"
+      className={`avatar${choice ? " has-face" : ""}`}
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
-      {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Gravatar is a remote host; no `next/image` remotePatterns configured yet.
-        <img
-          src={src ?? undefined}
-          alt=""
-          width={size}
-          height={size}
-          onError={() => setImageFailed(true)}
-        />
+      {choice ? (
+        // eslint-disable-next-line @next/next/no-img-element -- an inline data: URI; there is nothing for next/image to optimise.
+        <img src={avatarDataUri(choice)} alt="" width={size} height={size} />
       ) : (
         initial
       )}
@@ -50,6 +39,10 @@ export function Avatar({ name, email, size = 32 }: Props) {
           justify-content: center;
           font-weight: 700;
           overflow: hidden;
+        }
+
+        .avatar.has-face {
+          background: var(--avatar-bg);
         }
 
         .avatar :global(img) {
