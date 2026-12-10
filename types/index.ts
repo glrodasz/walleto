@@ -5,7 +5,7 @@ export interface Timestamp {
   toDate(): Date;
 }
 
-import type { CURRENCIES, ICON_KEYS } from "../constants";
+import type { AVATAR_FACES, AVATAR_HAIRS, CURRENCIES, ICON_KEYS } from "../constants";
 import type { DecimalSeparator, Decimals } from "../utils/decimal";
 export type IconKey = (typeof ICON_KEYS)[number];
 
@@ -77,6 +77,8 @@ export interface User {
   scenario?: Scenario;
   /** Ask for the real amount of variable expenses and incomes; unset = true. */
   confirmVariableExpenses?: boolean;
+  /** The picture in the sidebar; unset = one derived from the user id (helpers/avatar). */
+  avatar?: AvatarChoice;
   createdAt: Timestamp;
 }
 
@@ -331,4 +333,15 @@ export interface Service {
   active: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+/** The four drawings in data/avatarFaces.json (DiceBear "Lorelei", drawn by scripts/avatars). */
+export type AvatarFace = (typeof AVATAR_FACES)[number];
+
+export type AvatarHair = (typeof AVATAR_HAIRS)[number];
+
+/** Which face and hair color the owner picked in Settings. Always written whole. */
+export interface AvatarChoice {
+  face: AvatarFace;
+  hair: AvatarHair;
 }

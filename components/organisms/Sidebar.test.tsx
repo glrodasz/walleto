@@ -8,6 +8,9 @@ jest.mock("next/router", () => ({
 jest.mock("@auth0/nextjs-auth0/client", () => ({
   useUser: () => ({ user: { name: "Ada Lovelace", email: "ada@example.com" } }),
 }));
+jest.mock("../../hooks/useAvatar", () => ({
+  useAvatar: () => ({ face: "short", hair: "yellow" }),
+}));
 jest.mock("../../hooks/useLogout", () => ({
   LOGOUT_HREF: "/api/auth/logout",
   useLogout: () => jest.fn(),
@@ -100,5 +103,17 @@ describe("Sidebar mobile navigation", () => {
 
     fireEvent.click(within(sheet).getByRole("link", { name: "Settings" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("Sidebar avatar", () => {
+  it("draws the avatar from the bundle, never from another host", () => {
+    pathname = "/";
+    render(<Sidebar />);
+    const images = Array.from(document.querySelectorAll("img"));
+    expect(images.length).toBeGreaterThan(0);
+    for (const img of images) {
+      expect(img.getAttribute("src")).toMatch(/^data:image\/svg\+xml,/);
+    }
   });
 });

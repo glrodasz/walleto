@@ -11,10 +11,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No email: the initial on a coloured disc. */
+/** Nobody signed in yet: the initial on a coloured disc. */
 export const Initials: Story = {};
-/** With an email the Gravatar is tried first and falls back to the initial. */
-export const WithGravatar: Story = { args: { email: "ada@example.com" } };
-export const Large: Story = { args: { size: 64, email: "ada@example.com" } };
-export const Small: Story = { args: { size: 24 } };
+/** A bundled Lorelei face in the chosen hair color; nothing is fetched. */
+export const Face: Story = { args: { choice: { face: "short", hair: "yellow" } } };
+export const Large: Story = { args: { size: 64, choice: { face: "bun", hair: "orange" } } };
+export const Small: Story = { args: { size: 24, choice: { face: "curly", hair: "brown" } } };
 export const UnknownName: Story = { args: { name: "" } };
