@@ -171,8 +171,10 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
           grid-template-columns: repeat(4, auto);
         }
 
+        /* Eight per row, spread edge to edge. */
         .hairs {
           grid-template-columns: repeat(8, auto);
+          justify-content: space-between;
         }
 
         .option {
@@ -218,6 +220,23 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
               "preview"
               "face"
               "hair";
+          }
+
+          /* Four faces share the sheet's width, each grown to fill its
+             column (the Avatar's own size is an inline style). */
+          .faces {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            justify-content: stretch;
+          }
+
+          .faces .option {
+            width: 100%;
+          }
+
+          .faces .option :global(.avatar) {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 1;
           }
 
           .hairs {
