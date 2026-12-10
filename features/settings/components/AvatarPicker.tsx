@@ -41,50 +41,53 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
   return (
     <Modal open title={tr("avatar.title")} onClose={onClose}>
       <div className="picker">
-        <div className="preview">
-          <Avatar name={name} choice={draft} size={112} />
-        </div>
+        <div className="choose">
+          <div className="groups">
+            <div className="group group--face">
+              <span className="heading" id="avatar-face">
+                {tr("avatar.face")}
+              </span>
+              <div className="faces" role="radiogroup" aria-labelledby="avatar-face">
+                {AVATAR_FACES.map((face) => (
+                  <button
+                    key={face}
+                    type="button"
+                    role="radio"
+                    aria-checked={draft.face === face}
+                    aria-label={tr(`avatar.face.${face}`)}
+                    className={`option${draft.face === face ? " is-active" : ""}`}
+                    onClick={() => setDraft({ ...draft, face })}
+                  >
+                    <Avatar name={name} choice={{ face, hair: draft.hair }} size={56} />
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        <div className="group">
-          <span className="heading" id="avatar-face">
-            {tr("avatar.face")}
-          </span>
-          <div className="faces" role="radiogroup" aria-labelledby="avatar-face">
-            {AVATAR_FACES.map((face) => (
-              <button
-                key={face}
-                type="button"
-                role="radio"
-                aria-checked={draft.face === face}
-                aria-label={tr(`avatar.face.${face}`)}
-                className={`option${draft.face === face ? " is-active" : ""}`}
-                onClick={() => setDraft({ ...draft, face })}
-              >
-                <Avatar name={name} choice={{ face, hair: draft.hair }} size={56} />
-              </button>
-            ))}
+            <div className="group group--hair">
+              <span className="heading" id="avatar-hair">
+                {tr("avatar.hair")}
+              </span>
+              <div className="hairs" role="radiogroup" aria-labelledby="avatar-hair">
+                {AVATAR_HAIRS.map((hair) => (
+                  <button
+                    key={hair}
+                    type="button"
+                    role="radio"
+                    aria-checked={draft.hair === hair}
+                    aria-label={tr(`avatar.hair.${hair}`)}
+                    title={tr(`avatar.hair.${hair}`)}
+                    className={`option${draft.hair === hair ? " is-active" : ""}`}
+                    onClick={() => setDraft({ ...draft, hair })}
+                  >
+                    <span className="swatch" style={{ background: HAIR_COLORS[hair] }} />
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div className="group">
-          <span className="heading" id="avatar-hair">
-            {tr("avatar.hair")}
-          </span>
-          <div className="hairs" role="radiogroup" aria-labelledby="avatar-hair">
-            {AVATAR_HAIRS.map((hair) => (
-              <button
-                key={hair}
-                type="button"
-                role="radio"
-                aria-checked={draft.hair === hair}
-                aria-label={tr(`avatar.hair.${hair}`)}
-                title={tr(`avatar.hair.${hair}`)}
-                className={`option${draft.hair === hair ? " is-active" : ""}`}
-                onClick={() => setDraft({ ...draft, hair })}
-              >
-                <span className="swatch" style={{ background: HAIR_COLORS[hair] }} />
-              </button>
-            ))}
+          <div className="preview">
+            <Avatar name={name} choice={draft} size={128} />
           </div>
         </div>
 
@@ -111,8 +114,33 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
           gap: 20px;
         }
 
+        /* The preview sits in the room beside the faces, and the colors run
+           the full width below; a phone has no room, so it goes on top. */
+        .choose {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          grid-template-areas:
+            "face preview"
+            "hair hair";
+          gap: 20px 24px;
+        }
+
+        .groups {
+          display: contents;
+        }
+
+        .group--face {
+          grid-area: face;
+        }
+
+        .group--hair {
+          grid-area: hair;
+        }
+
         .preview {
+          grid-area: preview;
           display: flex;
+          align-items: center;
           justify-content: center;
         }
 
@@ -184,6 +212,14 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
         }
 
         @media (max-width: 767px) {
+          .choose {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas:
+              "preview"
+              "face"
+              "hair";
+          }
+
           .hairs {
             gap: 4px;
             --swatch: 28px;
