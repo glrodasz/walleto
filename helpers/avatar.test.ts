@@ -17,7 +17,7 @@ describe("defaultAvatar", () => {
 
   it("spreads users over every face and every color", () => {
     const seen = new Set<string>();
-    for (let i = 0; i < 2000; i++) {
+    for (let i = 0; i < 5000; i++) {
       const { face, hair } = defaultAvatar(`auth0|user-${i}`);
       seen.add(`${face}:${hair}`);
     }
@@ -44,8 +44,8 @@ describe("resolveAvatar", () => {
 describe("avatarDataUri", () => {
   it("offers yellow and orange hair", () => {
     expect(AVATAR_HAIRS).toEqual(expect.arrayContaining(["yellow", "orange"]));
-    expect(AVATAR_HAIRS).toHaveLength(8);
-    expect(AVATAR_FACES).toHaveLength(4);
+    expect(AVATAR_HAIRS).toHaveLength(16);
+    expect(AVATAR_FACES).toHaveLength(8);
   });
 
   it("has a drawing for every face, each with hair to color", () => {

@@ -17,7 +17,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Pick one of the four faces and one of the eight hair colors; nothing is saved until Save. */
+/** Pick a face and a hair color; nothing is saved until Save. */
 export function AvatarPicker({ name, current, onSave, onClose }: Props) {
   const tr = useT(SETTINGS_MESSAGES);
   const tc = useT(COMMON_MESSAGES);
@@ -130,11 +130,21 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
           color: var(--fg-2);
         }
 
+        /* Faces in rows of four, colors in rows of eight: both fit a phone's
+           sheet and the desktop dialog without wrapping unevenly. */
         .faces,
         .hairs {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
+          display: grid;
+          justify-content: start;
+          gap: 8px;
+        }
+
+        .faces {
+          grid-template-columns: repeat(4, auto);
+        }
+
+        .hairs {
+          grid-template-columns: repeat(8, auto);
         }
 
         .option {
@@ -155,8 +165,8 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
         }
 
         .swatch {
-          width: 32px;
-          height: 32px;
+          width: var(--swatch, 32px);
+          height: var(--swatch, 32px);
           border-radius: 50%;
           border: 1px solid var(--line);
         }
@@ -171,6 +181,13 @@ export function AvatarPicker({ name, current, onSave, onClose }: Props) {
           display: flex;
           justify-content: flex-end;
           gap: 8px;
+        }
+
+        @media (max-width: 767px) {
+          .hairs {
+            gap: 4px;
+            --swatch: 28px;
+          }
         }
       `}</style>
     </Modal>

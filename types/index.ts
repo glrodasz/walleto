@@ -335,7 +335,7 @@ export interface Service {
   updatedAt: Timestamp;
 }
 
-/** The four drawings in data/avatarFaces.json (DiceBear "Lorelei", drawn by scripts/avatars). */
+/** The drawings in data/avatarFaces.json (DiceBear "Lorelei", drawn by scripts/avatars). */
 export type AvatarFace = (typeof AVATAR_FACES)[number];
 
 export type AvatarHair = (typeof AVATAR_HAIRS)[number];

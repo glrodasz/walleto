@@ -52,7 +52,7 @@ helpers/dates.ts                  formatDate(date, style, format) — every visi
 helpers/stacks.ts                 monthTotalsBy / monthTotalsByCategory — stacked monthly totals (top N + "Other"), per-domain tints
 helpers/categoryTree.ts           categoryIdSet / rootIdMap — fold children into their root category
 helpers/categoryIcons.ts          defaultIconFor(name, domain) / iconFor(category) — default icon when there's no pick
-helpers/avatar.ts                 the owner's avatar: four DiceBear "Lorelei" faces (CC0) × eight hair colors, drawn ahead of time by
+helpers/avatar.ts                 the owner's avatar: eight DiceBear "Lorelei" faces (CC0) × sixteen hair colors, drawn ahead of time by
                                   `pnpm avatars:generate` (scripts/avatars, Node 22+) into data/avatarFaces.json and shown as a `data:` URI —
                                   DiceBear is a devDependency only, and nothing is fetched to show one; defaultAvatar(userId) until
                                   `users.avatar` is picked in Settings › Account (AvatarPicker); hooks/useAvatar resolves it

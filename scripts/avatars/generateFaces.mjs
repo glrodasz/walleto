@@ -1,5 +1,5 @@
 /**
- * Draws the four avatar faces once, with DiceBear's "Lorelei" style (CC0, by
+ * Draws the avatar faces once, with DiceBear's "Lorelei" style (CC0, by
  * Lisa Wischofsky), and writes them to data/avatarFaces.json. The app ships
  * those drawings and never loads DiceBear or calls its API, so nothing about
  * the person leaves the browser. Needs Node 22+ (DiceBear's own requirement):
@@ -63,6 +63,46 @@ const FACES = {
     frecklesProbability: 100,
     earringsProbability: 100,
     earringsVariant: "variant01",
+  },
+  long: {
+    hairVariant: "variant21",
+    headVariant: "variant02",
+    eyesVariant: "variant06",
+    eyebrowsVariant: "variant02",
+    mouthVariant: "happy02",
+    noseVariant: "variant05",
+    earringsProbability: 100,
+    earringsVariant: "variant03",
+  },
+  wavy: {
+    hairVariant: "variant24",
+    headVariant: "variant01",
+    eyesVariant: "variant14",
+    eyebrowsVariant: "variant08",
+    mouthVariant: "happy12",
+    noseVariant: "variant06",
+  },
+  spiky: {
+    hairVariant: "variant27",
+    headVariant: "variant03",
+    eyesVariant: "variant07",
+    eyebrowsVariant: "variant12",
+    mouthVariant: "happy07",
+    noseVariant: "variant01",
+    glassesProbability: 100,
+    glassesVariant: "variant02",
+  },
+  shaved: {
+    hairVariant: "variant28",
+    headVariant: "variant04",
+    eyesVariant: "variant18",
+    eyebrowsVariant: "variant05",
+    mouthVariant: "happy15",
+    noseVariant: "variant02",
+    beardProbability: 100,
+    beardVariant: "variant02",
+    glassesProbability: 100,
+    glassesVariant: "variant04",
   },
 };
 

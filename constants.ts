@@ -130,16 +130,33 @@ export function parseMonthPeriod(raw: string): MonthPeriod {
 }
 
 /** The avatar faces in data/avatarFaces.json, in the order Settings offers them. */
-export const AVATAR_FACES = ["short", "bob", "curly", "bun"] as const;
+export const AVATAR_FACES = [
+  "short",
+  "bob",
+  "curly",
+  "bun",
+  "long",
+  "wavy",
+  "spiky",
+  "shaved",
+] as const;
 
 /** Avatar hair colors, in the order Settings offers them (hex values in helpers/avatar). */
 export const AVATAR_HAIRS = [
   "black",
+  "espresso",
   "brown",
+  "auburn",
   "red",
   "orange",
+  "blonde",
   "yellow",
   "silver",
+  "platinum",
   "pink",
+  "magenta",
+  "purple",
   "blue",
+  "teal",
+  "green",
 ] as const;

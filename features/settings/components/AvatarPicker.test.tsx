@@ -4,13 +4,13 @@ import { AvatarPicker } from "./AvatarPicker";
 const current = { face: "short", hair: "black" } as const;
 
 describe("AvatarPicker", () => {
-  it("offers four faces and eight hair colors, starting from the current avatar", () => {
+  it("offers eight faces and sixteen hair colors, starting from the current avatar", () => {
     render(<AvatarPicker name="Ada" current={current} onSave={jest.fn()} onClose={jest.fn()} />);
 
     const faces = screen.getByRole("radiogroup", { name: "Face" });
     const hairs = screen.getByRole("radiogroup", { name: "Hair color" });
-    expect(faces.querySelectorAll('[role="radio"]')).toHaveLength(4);
-    expect(hairs.querySelectorAll('[role="radio"]')).toHaveLength(8);
+    expect(faces.querySelectorAll('[role="radio"]')).toHaveLength(8);
+    expect(hairs.querySelectorAll('[role="radio"]')).toHaveLength(16);
     expect(screen.getByRole("radio", { name: "Short hair" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Black" })).toBeChecked();
   });
