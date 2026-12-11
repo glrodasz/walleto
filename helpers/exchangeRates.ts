@@ -11,11 +11,26 @@ const UpstreamSchema = z.object({
 });
 
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+/** After a failed upstream call (other than a 429), nobody calls again for this long. */
+const FAILURE_PAUSE_MS = 60 * 60 * 1000;
+/** While serving a stale snapshot, Firestore is asked again at most this often. */
+const STALE_RECHECK_MS = 5 * 60 * 1000;
+
 let cache: ExchangeRates | null = null;
+let inflight: Promise<ServerRates | null> | null = null;
+let staleRecheckAt = 0;
+let nextUpstreamAttemptAt = 0;
 
 /** Test hook — module-level cache would otherwise leak between test cases. */
 export function _resetRatesCacheForTests() {
   cache = null;
+  inflight = null;
+  staleRecheckAt = 0;
+  nextUpstreamAttemptAt = 0;
+}
+
+function isFresh(fx: ExchangeRates): boolean {
+  return Date.now() - Date.parse(fx.fetchedAt) < CACHE_TTL_MS;
 }
 
 function toDateKey(iso: string): string {
@@ -51,6 +66,40 @@ async function latestMirroredRates(): Promise<ExchangeRates | null> {
   }
 }
 
+function upstreamLeaseRef() {
+  // Outside "rates": that collection is read newest-first by document id.
+  return admin.firestore().collection("ratesMeta").doc("upstreamLease");
+}
+
+/**
+ * The lease is what keeps every serverless instance to one upstream call per
+ * window: a transaction lets a single instance through and books the next
+ * allowed attempt. If Firestore can't answer, this instance's own timer decides.
+ */
+async function claimUpstreamLease(): Promise<boolean> {
+  try {
+    const ref = upstreamLeaseRef();
+    return await admin.firestore().runTransaction(async (tx) => {
+      const nextAttemptAt = (await tx.get(ref)).data()?.nextAttemptAt;
+      if (typeof nextAttemptAt === "number" && nextAttemptAt > Date.now()) return false;
+      tx.set(ref, { nextAttemptAt: Date.now() + FAILURE_PAUSE_MS });
+      return true;
+    });
+  } catch (err) {
+    console.warn("[currencies] failed to claim the upstream lease:", err);
+    return true;
+  }
+}
+
+async function holdUpstreamLease(ms: number) {
+  nextUpstreamAttemptAt = Date.now() + ms;
+  try {
+    await upstreamLeaseRef().set({ nextAttemptAt: nextUpstreamAttemptAt });
+  } catch (err) {
+    console.warn("[currencies] failed to extend the upstream lease:", err);
+  }
+}
+
 async function fetchUpstream(apiKey: string): Promise<ExchangeRates> {
   const url = `https://api.apilayer.com/exchangerates_data/latest?symbols=${SYMBOLS.join(",")}&base=USD`;
   const raw = await request<unknown>(url, { headers: { apikey: apiKey } });
@@ -74,30 +123,54 @@ export interface ServerRates {
   stale: boolean;
 }
 
-/**
- * Server only. Today's rates: a 12h in-memory cache, then the upstream API
- * (mirrored to Firestore once fetched), then the newest mirrored snapshot —
- * marked stale, so aggregates stay convertible. Null when there is nothing.
- */
-export async function serverExchangeRates(): Promise<ServerRates | null> {
-  if (cache && Date.now() - Date.parse(cache.fetchedAt) < CACHE_TTL_MS) {
-    return { fx: cache, stale: false };
+async function refreshRates(): Promise<ServerRates | null> {
+  const mirrored = await latestMirroredRates();
+  if (mirrored && isFresh(mirrored)) {
+    cache = mirrored;
+    return { fx: mirrored, stale: false };
   }
 
   const apiKey = process.env.EXCHANGE_RATES_API_KEY;
-  if (apiKey) {
+  if (!apiKey) {
+    console.error("[currencies] EXCHANGE_RATES_API_KEY is not set");
+  } else if (Date.now() >= nextUpstreamAttemptAt && (await claimUpstreamLease())) {
+    nextUpstreamAttemptAt = Date.now() + FAILURE_PAUSE_MS;
     try {
       const fresh = await fetchUpstream(apiKey);
       cache = fresh;
       await mirrorToFirestore(fresh);
+      await holdUpstreamLease(CACHE_TTL_MS);
       return { fx: fresh, stale: false };
     } catch (err) {
-      console.error("[currencies] upstream fetch failed:", err);
+      const { status, requestId } = err as { status?: number; requestId?: string };
+      console.error("[currencies] upstream fetch failed:", { status, requestId }, err);
+      // Quota or rate limit: asking again only burns the monthly allowance.
+      if (status === 429) await holdUpstreamLease(CACHE_TTL_MS);
     }
-  } else {
-    console.error("[currencies] EXCHANGE_RATES_API_KEY is not set");
   }
 
-  const mirrored = cache ?? (await latestMirroredRates());
-  return mirrored ? { fx: mirrored, stale: true } : null;
+  const fallback = mirrored ?? cache;
+  if (!fallback) return null;
+  cache = fallback;
+  staleRecheckAt = Date.now() + STALE_RECHECK_MS;
+  return { fx: fallback, stale: true };
+}
+
+/**
+ * Server only. Today's rates, in order: the 12h in-memory cache, the Firestore
+ * mirror when its newest snapshot is under 12h old, the upstream API (one call
+ * per 12h across all instances, mirrored once fetched), then the newest
+ * snapshot there is — marked stale, so aggregates stay convertible. Null when
+ * there is nothing. Concurrent callers share one refresh.
+ */
+export async function serverExchangeRates(): Promise<ServerRates | null> {
+  if (cache && isFresh(cache)) return { fx: cache, stale: false };
+  if (cache && Date.now() < staleRecheckAt) return { fx: cache, stale: true };
+
+  if (!inflight) {
+    inflight = refreshRates().finally(() => {
+      inflight = null;
+    });
+  }
+  return inflight;
 }
