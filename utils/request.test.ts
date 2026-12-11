@@ -49,7 +49,7 @@ describe("request", () => {
       json: jest.fn().mockResolvedValue(body),
     }) as unknown as typeof fetch;
 
-    const error: RequestError = await request("https://example.test").catch((err) => err);
+    const error = await request<never>("https://example.test").catch((err: RequestError) => err);
 
     expect(error).toBeInstanceOf(RequestError);
     expect(error.status).toBe(status);
