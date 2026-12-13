@@ -55,6 +55,32 @@ document and seeds default categories the first time someone signs in.
 - "Log out" signs out of Firebase and clears the IndexedDB cache before ending the Auth0 session,
   so no financial data stays on a shared device.
 
+## Who can read and write what
+
+- **The browser reads, the server writes.** Firestore rules (`firestore.rules`) let a signed-in
+  user read their own documents and nothing else. The only write a browser can make is the daily
+  `lastSeenAt` stamp on its own user document. Every other change goes through `pages/api`, which
+  validates the body (`schemas/`) and writes with the Admin SDK. `pnpm test:rules` runs the rules
+  against the Firestore emulator.
+- **Every API route takes the user from the session**, never from the request, and checks that
+  each document it touches (and each one it references) belongs to that user. Someone else's
+  document is answered exactly like a missing one.
+- **Checks common to all routes live in one place.** `lib/auth0.ts` wraps every route in
+  `helpers/apiGuard.ts`: answers are never cached, writes must come from the app's own origin, ids
+  are plain document ids, and each user has a per-minute budget. Per-collection document caps
+  (`helpers/documentCaps.ts`) bound what one account can store.
+- **`/api/mcp`** takes an Auth0 access token instead of the cookie: RS256, this tenant, this
+  server's URL as audience, the `walleto:read` scope, and a person (not an application) as subject.
+- **`__tests__/security/`** holds the tests that keep this true as routes are added: the route
+  inventory, the "someone else's document" matrix, injection payloads, token forgeries and headers.
+
+Running your own copy: the callback URL and the same-origin check trust the `Host` and
+`X-Forwarded-Host` headers, which Vercel sets itself. Behind another proxy, make sure it overwrites
+them rather than passing a client's value through.
+
+Rules and indexes are deployed by hand: `pnpm firebase:deploy --project <alias>` (aliases in
+`.firebaserc`).
+
 ## From a plan item to the numbers on screen
 
 <picture>

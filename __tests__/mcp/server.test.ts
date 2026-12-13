@@ -179,6 +179,17 @@ describe("registerTools", () => {
     }
   });
 
+  it("stops answering a user who calls more than 30 times a minute, and only that user", async () => {
+    const { handler } = tools.get("get_net_worth")!;
+    const caller = (userId: string) => ({ http: { authInfo: { extra: { userId } } } });
+    const results = [];
+    for (let i = 0; i < 31; i++) results.push(await handler({}, caller("auth0|flood")));
+    expect(results.slice(0, 30).every((r) => !r.isError)).toBe(true);
+    expect(results[30]).toMatchObject({ isError: true });
+    expect(results[30].content[0].text).toMatch(/too many requests/i);
+    expect((await handler({}, caller("auth0|someone-else"))).isError).toBeFalsy();
+  });
+
   it("refuses a call with no user, and reports a failed read without details", async () => {
     const { handler } = tools.get("get_plan_summary")!;
     expect(await handler({}, {})).toMatchObject({ isError: true });

@@ -62,11 +62,11 @@ describe("PATCH /api/investment-valuations/[id]", () => {
     expect(res.status).toHaveBeenCalledWith(404);
   });
 
-  it("returns 403 for someone else's valuation", async () => {
+  it("returns 404, as if it didn't exist, for someone else's valuation", async () => {
     wireDoc({ userId: "intruder" });
     const res = mockRes();
     await handler(req("PATCH", { value: 1 }), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("updates the fields sent and clears the note with null", async () => {
@@ -155,7 +155,7 @@ describe("PATCH /api/investment-valuations/[id] — the gain's category", () => 
     );
     const res = mockRes();
     await handler(req("PATCH", { categoryId: "funds" }), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("rejects a category from another domain", async () => {

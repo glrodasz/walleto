@@ -10,6 +10,12 @@ const collectionMock = jest.fn();
 const whereMock = jest.fn();
 const limitMock = jest.fn();
 
+const atDocumentCapMock = jest.fn().mockResolvedValue(false);
+jest.mock("../../../helpers/documentCaps", () => ({
+  __esModule: true,
+  atDocumentCap: (...args: unknown[]) => atDocumentCapMock(...args),
+  documentCapError: () => "You've reached the limit",
+}));
 jest.mock("../../../lib/auth0", () => ({
   __esModule: true,
   default: {

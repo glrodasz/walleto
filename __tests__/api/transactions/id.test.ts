@@ -95,7 +95,7 @@ describe("PATCH /api/transactions/[id]", () => {
     expect(res.status).toHaveBeenCalledWith(404);
   });
 
-  it("returns 403 for someone else's transaction", async () => {
+  it("returns 404, as if it didn't exist, for someone else's transaction", async () => {
     wireDoc({ data: { userId: "intruder", currency: "USD" } });
     const res = mockRes();
     await handler(
@@ -106,7 +106,7 @@ describe("PATCH /api/transactions/[id]", () => {
       } as unknown as NextApiRequest,
       res
     );
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("updates the status", async () => {
@@ -282,7 +282,7 @@ describe("PATCH /api/transactions/[id] — category and currency", () => {
     expect((await patch({ categoryId: "salary" })).status).toHaveBeenCalledWith(400);
 
     wire({ exists: true, data: { userId: "intruder", domain: "EXPENSE" } });
-    expect((await patch({ categoryId: "theirs" })).status).toHaveBeenCalledWith(403);
+    expect((await patch({ categoryId: "theirs" })).status).toHaveBeenCalledWith(400);
   });
 
   it("rejects a new currency equal to the stored charged currency", async () => {

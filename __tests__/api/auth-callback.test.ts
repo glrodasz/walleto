@@ -57,27 +57,25 @@ describe("handleCallbackWithFallback", () => {
     });
   });
 
-  it("redirects to /login-error with the encoded reason when the callback throws", async () => {
-    const err = Object.assign(new Error("state mismatch"), { status: 400 });
+  it("redirects to /login-error with a short code, never the error's own text", async () => {
+    const err = Object.assign(new Error("state mismatch <script>"), { status: 400 });
     handleCallbackMock.mockRejectedValue(err);
     const res = mockRes();
 
     await handleCallbackWithFallback({ headers: {} } as unknown as NextApiRequest, res);
 
-    expect(res.writeHead).toHaveBeenCalledWith(302, {
-      Location: `/login-error?reason=${encodeURIComponent("state mismatch")}`,
-    });
+    expect(res.writeHead).toHaveBeenCalledWith(302, { Location: "/login-error?reason=auth_400" });
     expect(res.end).toHaveBeenCalled();
   });
 
-  it("falls back to a status-derived reason when the error has no message", async () => {
-    handleCallbackMock.mockRejectedValue(Object.assign(new Error(""), { status: 502 }));
+  it("uses 500 when the error carries no status", async () => {
+    handleCallbackMock.mockRejectedValue(new Error("boom"));
     const res = mockRes();
 
     await handleCallbackWithFallback({ headers: {} } as unknown as NextApiRequest, res);
 
     expect(res.writeHead).toHaveBeenCalledWith(302, {
-      Location: "/login-error?reason=auth_502",
+      Location: "/login-error?reason=auth_500",
     });
   });
 });

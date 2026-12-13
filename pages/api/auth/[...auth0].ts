@@ -52,8 +52,10 @@ export async function handleCallbackWithFallback(req: NextApiRequest, res: NextA
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const status = (error as { status?: number })?.status ?? 500;
+    // The detail stays in the server log. The page only gets a short code, so
+    // a crafted link can't make it show text of someone else's choosing.
     console.error("[auth0 callback] failed:", status, message);
-    const reason = encodeURIComponent(message.slice(0, 200) || `auth_${status}`);
+    const reason = `auth_${Number.isInteger(status) ? status : 500}`;
     res.writeHead(302, { Location: `/login-error?reason=${reason}` });
     res.end();
   }

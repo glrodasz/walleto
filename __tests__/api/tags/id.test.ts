@@ -50,7 +50,7 @@ beforeEach(() => {
 });
 
 describe("PATCH /api/tags/[id]", () => {
-  it("returns 404 / 403 for a missing or foreign tag", async () => {
+  it("returns 404 for a missing or a foreign tag", async () => {
     wire(undefined, { exists: false });
     let res = mockRes();
     await handler(req("PATCH", { name: "x" }), res);
@@ -59,7 +59,7 @@ describe("PATCH /api/tags/[id]", () => {
     wire({ userId: "intruder" });
     res = mockRes();
     await handler(req("PATCH", { name: "x" }), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("renames, re-deriving the key", async () => {

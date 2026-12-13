@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import auth0 from "../../../lib/auth0";
 import admin from "../../../firebase/admin";
+import { atDocumentCap, documentCapError } from "../../../helpers/documentCaps";
 import { RecurrentTransactionInputSchema } from "../../../schemas";
 import { bandError } from "../../../helpers/variable";
 import { nextOccurrenceFrom } from "../../../helpers/recurrence";
@@ -35,6 +36,9 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     const parsed = RecurrentTransactionInputSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: parsed.error.flatten() });
+    }
+    if (await atDocumentCap(db, "recurrentTransactions", userId)) {
+      return res.status(409).json({ error: documentCapError("recurrentTransactions") });
     }
     const {
       domain,
@@ -72,7 +76,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     }
     const cat = catSnap.data()!;
     if (cat.userId !== userId) {
-      return res.status(403).json({ error: "Forbidden" });
+      return res.status(400).json({ error: "Category not found" });
     }
     if (cat.domain !== domain) {
       return res.status(400).json({ error: "Category domain mismatch" });
@@ -85,7 +89,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
         return res.status(400).json({ error: "Payment method not found" });
       }
       if (pmSnap.data()?.userId !== userId) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Payment method not found" });
       }
     }
 
@@ -97,7 +101,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
       }
       const acc = accSnap.data()!;
       if (acc.userId !== userId) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Account not found" });
       }
       if (acc.domain !== domain) {
         return res.status(400).json({ error: "Account domain mismatch" });
@@ -112,7 +116,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
         return res.status(400).json({ error: "Tag not found" });
       }
       if (tagSnaps.some((s) => s.data()?.userId !== userId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Tag not found" });
       }
     }
 

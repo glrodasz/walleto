@@ -11,6 +11,7 @@ import { runwaySummary } from "../helpers/runway";
 import { worthSummary } from "../helpers/worth";
 import { loadData } from "./loadData";
 import { userIdOf } from "./verifyToken";
+import { createRateLimiter } from "../../../helpers/rateLimit";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
@@ -51,6 +52,9 @@ function reply(result: Record<string, unknown>) {
   };
 }
 
+/** Each tool reads the caller's whole plan or activity, so calls are counted per user. */
+const toolCalls = createRateLimiter({ limit: 30, windowMs: 60 * 1000 });
+
 /** Runs a tool for the signed-in user; a failure is reported, never thrown at the client. */
 async function forUser(
   ctx: ToolContext,
@@ -60,6 +64,12 @@ async function forUser(
   const userId = userIdOf(ctx.http?.authInfo);
   if (!userId) {
     return { isError: true, content: [{ type: "text" as const, text: "Not signed in." }] };
+  }
+  if (!toolCalls.check(userId).ok) {
+    return {
+      isError: true,
+      content: [{ type: "text" as const, text: "Too many requests. Wait a minute and try again." }],
+    };
   }
   try {
     return reply(await run(userId));

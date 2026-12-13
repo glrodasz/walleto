@@ -3,6 +3,12 @@ import type { NextApiRequest, NextApiResponse } from "next";
 const getSessionMock = jest.fn();
 const collectionMock = jest.fn();
 
+const atDocumentCapMock = jest.fn().mockResolvedValue(false);
+jest.mock("../../../helpers/documentCaps", () => ({
+  __esModule: true,
+  atDocumentCap: (...args: unknown[]) => atDocumentCapMock(...args),
+  documentCapError: () => "You've reached the limit",
+}));
 jest.mock("../../../lib/auth0", () => ({
   __esModule: true,
   default: {
@@ -99,7 +105,7 @@ describe("POST /api/investment-valuations — the gain's category", () => {
       { method: "POST", body: { ...body, categoryId: "funds" } } as NextApiRequest,
       res
     );
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("rejects a category from another domain", async () => {
@@ -173,7 +179,7 @@ describe("POST /api/investment-valuations", () => {
     wire({ exists: false }, { exists: true, data: { userId: "intruder", domain: "SAVING" } });
     const res = mockRes();
     await handler({ method: "POST", body: { ...body, accountId: "seb" } } as NextApiRequest, res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("rejects a missing account and a payload with neither target", async () => {

@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { AVATAR_FACES, AVATAR_HAIRS, CURRENCIES, ICON_KEYS } from "../constants";
+import { DOCUMENT_ID } from "../helpers/documentId";
+
+/** A reference to another document: an id, never a path into the database. */
+const IdSchema = z.string().regex(DOCUMENT_ID);
 
 export const CurrencySchema = z.enum(CURRENCIES);
 
@@ -74,7 +78,7 @@ export const IconKeySchema = z.enum(ICON_KEYS);
 export const CategoryInputSchema = z.object({
   domain: DomainSchema,
   name: z.string().min(1).max(40).trim(),
-  parentId: z.string().optional(),
+  parentId: IdSchema.or(z.literal("")).optional(),
   icon: IconKeySchema.optional(),
 });
 
@@ -147,7 +151,7 @@ export const TagUpdateSchema = z
   .refine((v) => Object.keys(v).length > 0, { message: "At least one field is required" });
 
 /** Tag ids on a row; the routes check they belong to the caller. */
-const TagIdsSchema = z.array(z.string().min(1)).max(20);
+const TagIdsSchema = z.array(IdSchema).max(20);
 const NoteSchema = z.string().trim().max(500);
 
 export const AccountDomainSchema = z.enum(["INVESTMENT", "SAVING", "DEBT"]);
@@ -184,8 +188,8 @@ export const AccountUpdateSchema = z
 export const RecurrentTransactionInputSchema = z
   .object({
     domain: DomainSchema,
-    categoryId: z.string().min(1),
-    accountId: z.string().min(1).optional(),
+    categoryId: IdSchema,
+    accountId: IdSchema.optional(),
     name: z.string().min(1).max(100).trim(),
     amount: z.number().positive(),
     /** The bottom of a variable amount's band; `amount` is its top. */
@@ -202,7 +206,7 @@ export const RecurrentTransactionInputSchema = z
     frequency: FrequencySchema,
     secondDayOfMonth: z.number().int().min(1).max(31).optional(),
     type: RecurrentTransactionTypeSchema.optional(),
-    paymentMethodId: z.string().optional(),
+    paymentMethodId: IdSchema.or(z.literal("")).optional(),
     startDate: z.iso.datetime().optional(),
     active: z.boolean().optional(),
   })
@@ -227,9 +231,9 @@ export const RecurrentTransactionUpdateSchema = z
     applyToExisting: z.boolean().optional(),
     frequency: FrequencySchema.optional(),
     secondDayOfMonth: z.number().int().min(1).max(31).nullable().optional(),
-    categoryId: z.string().min(1).optional(),
-    accountId: z.string().min(1).nullable().optional(),
-    paymentMethodId: z.string().min(1).nullable().optional(),
+    categoryId: IdSchema.optional(),
+    accountId: IdSchema.nullable().optional(),
+    paymentMethodId: IdSchema.nullable().optional(),
     type: RecurrentTransactionTypeSchema.nullable().optional(),
     startDate: z.iso.datetime().optional(),
     active: z.boolean().optional(),
@@ -246,9 +250,9 @@ export const RecurrentTransactionUpdateSchema = z
 /** "This pays off a debt": an expense item moves, with its history, under a debt. */
 export const RecurrentTransactionConvertSchema = z.object({
   domain: z.literal("DEBT"),
-  categoryId: z.string().min(1),
+  categoryId: IdSchema,
   /** The debt it repays; omitted = the domain's "Unassigned" bucket. */
-  accountId: z.string().min(1).optional(),
+  accountId: IdSchema.optional(),
 });
 
 /**
@@ -262,8 +266,8 @@ export const RecurrentTransactionMarkPaidSchema = z
 export const TransactionInputSchema = z
   .object({
     domain: DomainSchema,
-    categoryId: z.string().min(1),
-    accountId: z.string().min(1).optional(),
+    categoryId: IdSchema,
+    accountId: IdSchema.optional(),
     name: z.string().min(1).max(100).trim(),
     amount: z.number().positive(),
     /** The bottom of a variable amount's band; `amount` is its top. */
@@ -273,7 +277,7 @@ export const TransactionInputSchema = z
     chargedCurrency: CurrencySchema.optional(),
     tags: TagIdsSchema.optional(),
     note: NoteSchema.optional(),
-    paymentMethodId: z.string().optional(),
+    paymentMethodId: IdSchema.or(z.literal("")).optional(),
     occurredAt: z.iso.datetime(),
     status: TransactionStatusSchema.optional(),
     keepVariable: z.boolean().optional(),
@@ -285,8 +289,8 @@ export const TransactionInputSchema = z
 export const TransactionUpdateSchema = z
   .object({
     status: TransactionStatusSchema.optional(),
-    categoryId: z.string().min(1).optional(),
-    accountId: z.string().min(1).nullable().optional(),
+    categoryId: IdSchema.optional(),
+    accountId: IdSchema.nullable().optional(),
     name: z.string().min(1).max(100).trim().optional(),
     amount: z.number().positive().optional(),
     // null confirms the row: `amount` is now the real one (the route stamps confirmedAt).
@@ -296,7 +300,7 @@ export const TransactionUpdateSchema = z
     occurredAt: z.iso.datetime().optional(),
     chargedAmount: z.number().positive().nullable().optional(),
     chargedCurrency: CurrencySchema.nullable().optional(),
-    paymentMethodId: z.string().min(1).nullable().optional(),
+    paymentMethodId: IdSchema.nullable().optional(),
     tags: TagIdsSchema.nullable().optional(),
     note: NoteSchema.nullable().optional(),
     // null clears it: the row is a deposit again.
@@ -312,11 +316,11 @@ export const TransactionUpdateSchema = z
 export const InvestmentValuationInputSchema = z
   .object({
     /** The account being valued; omit for the domain's "No account" bucket. */
-    accountId: z.string().min(1).optional(),
+    accountId: IdSchema.optional(),
     /** Required without an account: which bucket. Ignored with one (the account's domain wins). */
     domain: AccountDomainSchema.optional(),
     /** Which category the gain this check reports belongs to. */
-    categoryId: z.string().min(1).optional(),
+    categoryId: IdSchema.optional(),
     asOf: z.iso.datetime(),
     gainPct: z.number().finite(),
     value: z.number().min(0),
@@ -333,7 +337,7 @@ export const InvestmentValuationInputSchema = z
 export const InvestmentValuationUpdateSchema = z
   .object({
     /** null clears it, leaving the gain unfiled. */
-    categoryId: z.string().min(1).nullable().optional(),
+    categoryId: IdSchema.nullable().optional(),
     asOf: z.iso.datetime().optional(),
     gainPct: z.number().finite().optional(),
     value: z.number().min(0).optional(),

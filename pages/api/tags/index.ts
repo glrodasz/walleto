@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import auth0 from "../../../lib/auth0";
 import admin from "../../../firebase/admin";
+import { atDocumentCap, documentCapError } from "../../../helpers/documentCaps";
 import { TagInputSchema } from "../../../schemas";
 import { normaliseTagName, tagKey } from "../../../helpers/tags";
 
@@ -27,6 +28,9 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     const parsed = TagInputSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: parsed.error.flatten() });
+    }
+    if (await atDocumentCap(db, "tags", userId)) {
+      return res.status(409).json({ error: documentCapError("tags") });
     }
     const name = normaliseTagName(parsed.data.name);
     const key = tagKey(name);

@@ -6,16 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+# Third-party actions are pinned to a commit: a tag can be moved, a commit can't.
+# Dependabot keeps the pins current.
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: pnpm
@@ -47,6 +52,31 @@ jobs:
       - name: Build Storybook
         run: pnpm build-storybook --quiet
 
-      - name: Audit dependencies
-        run: pnpm audit --prod
-        continue-on-error: true
+      # What ships to production must have no known high or critical advisory.
+      - name: Audit production dependencies
+        run: pnpm audit:prod
+
+  firestore-rules:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: pnpm
+
+      # The Firestore emulator is a Java program.
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test firestore.rules against the emulator
+        run: pnpm test:rules

@@ -23,7 +23,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     return res.status(404).json({ error: "Not found" });
   }
   if (snap.data()?.userId !== userId) {
-    return res.status(403).json({ error: "Forbidden" });
+    return res.status(404).json({ error: "Not found" });
   }
 
   if (req.method === "PATCH") {
@@ -42,7 +42,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
       }
       const cat = catSnap.data()!;
       if (cat.userId !== userId) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Category not found" });
       }
       if (cat.domain !== snap.data()?.domain) {
         return res.status(400).json({ error: "Category belongs to another domain" });

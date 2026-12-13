@@ -3,6 +3,12 @@ import type { NextApiRequest, NextApiResponse } from "next";
 const getSessionMock = jest.fn();
 const collectionMock = jest.fn();
 
+const atDocumentCapMock = jest.fn().mockResolvedValue(false);
+jest.mock("../../../helpers/documentCaps", () => ({
+  __esModule: true,
+  atDocumentCap: (...args: unknown[]) => atDocumentCapMock(...args),
+  documentCapError: () => "You've reached the limit",
+}));
 jest.mock("../../../lib/auth0", () => ({
   __esModule: true,
   default: {
