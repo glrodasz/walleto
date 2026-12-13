@@ -66,6 +66,14 @@ async function latestMirroredRates(): Promise<ExchangeRates | null> {
   }
 }
 
+/**
+ * The wait after a failed call doubles with each failure in a row (1h, 2h, 4h,
+ * 8h, then 12h), so an outage that lasts days can't spend the monthly quota.
+ */
+export function failurePauseMs(failuresInARow: number): number {
+  return Math.min(CACHE_TTL_MS, FAILURE_PAUSE_MS * 2 ** Math.max(0, failuresInARow));
+}
+
 function upstreamLeaseRef() {
   // Outside "rates": that collection is read newest-first by document id.
   return admin.firestore().collection("ratesMeta").doc("upstreamLease");
@@ -80,9 +88,12 @@ async function claimUpstreamLease(): Promise<boolean> {
   try {
     const ref = upstreamLeaseRef();
     return await admin.firestore().runTransaction(async (tx) => {
-      const nextAttemptAt = (await tx.get(ref)).data()?.nextAttemptAt;
+      const lease = (await tx.get(ref)).data();
+      const nextAttemptAt = lease?.nextAttemptAt;
       if (typeof nextAttemptAt === "number" && nextAttemptAt > Date.now()) return false;
-      tx.set(ref, { nextAttemptAt: Date.now() + FAILURE_PAUSE_MS });
+      // Booked as if this attempt will fail; a success or a 429 rewrites it.
+      const failures = typeof lease?.failures === "number" ? lease.failures : 0;
+      tx.set(ref, { nextAttemptAt: Date.now() + failurePauseMs(failures), failures: failures + 1 });
       return true;
     });
   } catch (err) {

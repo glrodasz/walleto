@@ -2,53 +2,61 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // The browser only ever reads. Every change to a user's data goes through
+    // the API (pages/api), which validates it and writes with the Admin SDK;
+    // the Admin SDK is not subject to these rules. Anything not matched below
+    // is denied.
+
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if signedInAs(userId);
+      // The one write the browser makes: the daily "last seen" stamp
+      // (hooks/useLastSeen). No other field, and only the server's clock.
+      allow update: if signedInAs(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt'])
+        && request.resource.data.lastSeenAt == request.time;
+      allow create, delete: if false;
     }
 
-    match /categories/{categoryId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    match /categories/{docId} {
+      allow read: if signedInAs(resource.data.userId);
+      allow write: if false;
     }
 
-    match /paymentMethods/{methodId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    match /paymentMethods/{docId} {
+      allow read: if signedInAs(resource.data.userId);
+      allow write: if false;
     }
 
-    match /recurrentTransactions/{itemId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    match /recurrentTransactions/{docId} {
+      allow read: if signedInAs(resource.data.userId);
+      allow write: if false;
     }
 
-    match /transactions/{txId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    match /transactions/{docId} {
+      allow read: if signedInAs(resource.data.userId);
+      allow write: if false;
     }
 
-    match /accounts/{accountId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    match /accounts/{docId} {
+      allow read: if signedInAs(resource.data.userId);
+      allow write: if false;
     }
 
-    match /tags/{tagId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    match /tags/{docId} {
+      allow read: if signedInAs(resource.data.userId);
+      allow write: if false;
     }
 
-    match /investmentValuations/{valuationId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    match /investmentValuations/{docId} {
+      allow read: if signedInAs(resource.data.userId);
+      allow write: if false;
     }
 
-    // Global read-only catalogue — admin SDK bypasses this and can write
+    // Global read-only catalogue.
     match /services/{serviceId} {
       allow read: if request.auth != null;
       allow write: if false;

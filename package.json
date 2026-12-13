@@ -21,7 +21,9 @@
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "vercel-build": "storybook build && rm -rf public/storybook && mv storybook-static public/storybook && next build"
+    "vercel-build": "storybook build && rm -rf public/storybook && mv storybook-static public/storybook && next build",
+    "test:rules": "npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-walleto \"jest --config jest.rules.config.js\"",
+    "audit:prod": "pnpm audit --prod --audit-level=high"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
@@ -35,8 +37,8 @@
   "dependencies": {
     "@auth0/nextjs-auth0": "^3.5.0",
     "@modelcontextprotocol/server": "^2",
-    "firebase": "^10.14.1",
-    "firebase-admin": "^12.6.0",
+    "firebase": "^13.5.0",
+    "firebase-admin": "^13.10.0",
     "jose": "^6",
     "mcp-handler": "^2",
     "next": "^15.5.29",
@@ -48,6 +50,7 @@
   "devDependencies": {
     "@dicebear/core": "11.2.0",
     "@dicebear/styles": "11.2.0",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@storybook/addon-a11y": "10.6.2",
     "@storybook/addon-docs": "10.6.2",
     "@storybook/nextjs": "10.6.2",
@@ -69,5 +72,14 @@
     "storybook": "10.6.2",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "joi@<17.13.9": "^17.13.9",
+      "postcss@<8.5.23": "^8.5.23",
+      "source-map-js@<1.2.2": "^1.2.2",
+      "@babel/core@<7.29.6": "^7.29.6",
+      "@tootallnate/once@<2.0.1": "^2.0.1"
+    }
   }
 }

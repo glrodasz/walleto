@@ -64,11 +64,11 @@ describe("PATCH /api/payment-methods/[id]", () => {
     expect(res.status).toHaveBeenCalledWith(404);
   });
 
-  it("returns 403 for someone else's method", async () => {
+  it("returns 404, as if it didn't exist, for someone else's method", async () => {
     wireDoc({ userId: "intruder" });
     const res = mockRes();
     await handler(req("PATCH", { name: "New name" }), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("rejects an invalid body", async () => {

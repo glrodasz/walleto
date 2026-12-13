@@ -59,11 +59,11 @@ describe("PATCH /api/accounts/[id]", () => {
     expect(res.status).toHaveBeenCalledWith(404);
   });
 
-  it("returns 403 for someone else's account", async () => {
+  it("returns 404, as if it didn't exist, for someone else's account", async () => {
     wireDoc({ userId: "intruder" });
     const res = mockRes();
     await handler(req("PATCH", { name: "New" }), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("rejects an empty body", async () => {

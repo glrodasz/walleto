@@ -7,7 +7,9 @@ import { PAGE_MESSAGES } from "../messages/pages";
 export default function LoginError() {
   const { query } = useRouter();
   const t = useT(PAGE_MESSAGES);
-  const reason = typeof query.reason === "string" ? query.reason : "";
+  // Only the short code the callback sends is shown, never free text from the URL.
+  const reason =
+    typeof query.reason === "string" && /^auth_\d{3}$/.test(query.reason) ? query.reason : "";
 
   return (
     <>

@@ -4,6 +4,12 @@ const getSessionMock = jest.fn();
 const collectionMock = jest.fn();
 const getAllMock = jest.fn();
 
+const atDocumentCapMock = jest.fn().mockResolvedValue(false);
+jest.mock("../../../helpers/documentCaps", () => ({
+  __esModule: true,
+  atDocumentCap: (...args: unknown[]) => atDocumentCapMock(...args),
+  documentCapError: () => "You've reached the limit",
+}));
 jest.mock("../../../lib/auth0", () => ({
   __esModule: true,
   default: {
@@ -145,14 +151,14 @@ describe("POST /api/recurrent-transactions", () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
-  it("returns 403 when the category belongs to another user", async () => {
+  it("returns 400, as if it didn't exist, when the category belongs to another user", async () => {
     getSessionMock.mockResolvedValue({ user: { sub: "user1" } });
     wireCollections({
       category: { exists: true, data: { userId: "someone-else", domain: "INCOME" } },
     });
     const res = mockRes();
     await handler({ method: "POST", query: {}, body: validBody } as NextApiRequest, res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("returns 400 when the category domain does not match", async () => {
@@ -165,7 +171,7 @@ describe("POST /api/recurrent-transactions", () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
-  it("returns 403 when the payment method belongs to another user", async () => {
+  it("returns 400, as if it didn't exist, when the payment method belongs to another user", async () => {
     getSessionMock.mockResolvedValue({ user: { sub: "user1" } });
     wireCollections({ paymentMethod: { exists: true, data: { userId: "someone-else" } } });
     const res = mockRes();
@@ -177,7 +183,7 @@ describe("POST /api/recurrent-transactions", () => {
       } as NextApiRequest,
       res
     );
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("rejects a chargedCurrency equal to currency", async () => {
@@ -291,7 +297,7 @@ describe("POST /api/recurrent-transactions — tags and note", () => {
       { method: "POST", query: {}, body: { ...validBody, tags: ["t1"] } } as NextApiRequest,
       res
     );
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 });
 

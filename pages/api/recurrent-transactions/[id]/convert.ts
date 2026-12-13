@@ -43,7 +43,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
   }
   const existing = snap.data()!;
   if (existing.userId !== userId) {
-    return res.status(403).json({ error: "Forbidden" });
+    return res.status(404).json({ error: "Not found" });
   }
   if (existing.domain !== "EXPENSE") {
     return res.status(400).json({ error: "Only an expense can become a debt repayment" });
@@ -60,7 +60,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
   }
   const cat = catSnap.data()!;
   if (cat.userId !== userId) {
-    return res.status(403).json({ error: "Forbidden" });
+    return res.status(400).json({ error: "Category not found" });
   }
   if (cat.domain !== domain) {
     return res.status(400).json({ error: "Category domain mismatch" });
@@ -74,7 +74,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     }
     const acc = accSnap.data()!;
     if (acc.userId !== userId) {
-      return res.status(403).json({ error: "Forbidden" });
+      return res.status(400).json({ error: "Account not found" });
     }
     if (acc.domain !== domain) {
       return res.status(400).json({ error: "Account domain mismatch" });

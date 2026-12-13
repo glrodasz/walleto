@@ -122,11 +122,11 @@ beforeEach(() => {
 });
 
 describe("PATCH /api/recurrent-transactions/[id]", () => {
-  it("returns 403 for someone else's item", async () => {
+  it("returns 404, as if it didn't exist, for someone else's item", async () => {
     wireDoc({ data: { ...existingItem, userId: "intruder" } });
     const res = mockRes();
     await handler(patchReq({ name: "Hulu" }), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("updates simple fields", async () => {
@@ -163,7 +163,7 @@ describe("PATCH /api/recurrent-transactions/[id]", () => {
     wireDoc({ paymentMethod: { exists: true, data: { userId: "intruder" } } });
     const res = mockRes();
     await handler(patchReq({ paymentMethodId: "pm1" }), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("recomputes nextOccurrence when the frequency changes", async () => {

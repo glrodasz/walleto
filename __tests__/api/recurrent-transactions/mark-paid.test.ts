@@ -103,11 +103,11 @@ describe("POST /api/recurrent-transactions/[id]/mark-paid", () => {
     expect(res.status).toHaveBeenCalledWith(404);
   });
 
-  it("returns 403 for someone else's item", async () => {
+  it("returns 404, as if it didn't exist, for someone else's item", async () => {
     wireDoc(item({ userId: "intruder" }));
     const res = mockRes();
     await handler(postReq(), res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("rejects an inactive item", async () => {

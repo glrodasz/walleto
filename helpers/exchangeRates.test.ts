@@ -250,6 +250,37 @@ describe("serverExchangeRates upstream errors", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("failures in a row wait longer each time: 1h, 2h, 4h, 8h, then 12h", async () => {
+    upstreamFails(503, { message: "Service Unavailable" });
+
+    const waits: number[] = [];
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const before = Date.now();
+      await serverExchangeRates();
+      const wait = (store.lease?.nextAttemptAt ?? 0) - before;
+      waits.push(wait / HOUR);
+      advance(wait);
+      _resetRatesCacheForTests();
+    }
+    expect(waits).toEqual([1, 2, 4, 8, 12, 12]);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+  });
+
+  it("a success after failures starts the count again", async () => {
+    upstreamFails(503, { message: "Service Unavailable" });
+    await serverExchangeRates();
+    advance(HOUR);
+    _resetRatesCacheForTests();
+    await serverExchangeRates();
+    expect((store.lease as { failures?: number } | undefined)?.failures).toBe(2);
+
+    upstreamOk();
+    advance(2 * HOUR);
+    _resetRatesCacheForTests();
+    expect((await serverExchangeRates())?.stale).toBe(false);
+    expect((store.lease as { failures?: number } | undefined)?.failures).toBeUndefined();
+  });
+
   it("a network failure also falls back to the stale snapshot", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
 

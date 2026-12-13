@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import auth0 from "../../../lib/auth0";
 import admin from "../../../firebase/admin";
+import { atDocumentCap, documentCapError } from "../../../helpers/documentCaps";
 import { CategoryInputSchema } from "../../../schemas";
 
 import "../../../firebase/admin";
@@ -34,6 +35,9 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     if (!parsed.success) {
       return res.status(400).json({ error: parsed.error.flatten() });
     }
+    if (await atDocumentCap(db, "categories", userId)) {
+      return res.status(409).json({ error: documentCapError("categories") });
+    }
     const { domain, name, parentId, icon } = parsed.data;
 
     // Validate parentId: must exist, belong to this user, same domain, be a root category
@@ -44,7 +48,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
       }
       const parentData = parentSnap.data()!;
       if (parentData.userId !== userId) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Parent category not found" });
       }
       if (parentData.domain !== domain) {
         return res.status(400).json({ error: "Parent category domain mismatch" });

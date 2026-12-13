@@ -4,14 +4,7 @@ import { requestLocale } from "../i18n/locale";
 import type { Language } from "../types";
 import { buildInfo } from "../helpers/buildInfo";
 import { landingLanguageFor } from "../features/landing/routes";
-
-/**
- * Resolves the theme before first paint so a dark-mode user never sees a
- * light flash. Light unless the user explicitly chose dark or system. Runs inline, ahead of every stylesheet; hooks/useTheme keeps
- * the attribute in sync afterwards. Next hydrates only #__next, so touching
- * <html> here never causes a hydration mismatch.
- */
-const THEME_BOOT = `(function(){try{var p=localStorage.getItem("walleto:theme")||"light";var d=p==="dark"||(p==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}})()`;
+import { THEME_BOOT } from "../helpers/themeBoot";
 
 type Props = DocumentInitialProps & { language: Language };
 

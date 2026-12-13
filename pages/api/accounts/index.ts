@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import auth0 from "../../../lib/auth0";
 import admin from "../../../firebase/admin";
+import { atDocumentCap, documentCapError } from "../../../helpers/documentCaps";
 import { AccountInputSchema } from "../../../schemas";
 import { ACCOUNT_NOUN } from "../../../helpers/accounts";
 
@@ -31,6 +32,9 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
     const parsed = AccountInputSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: parsed.error.flatten() });
+    }
+    if (await atDocumentCap(db, "accounts", userId)) {
+      return res.status(409).json({ error: documentCapError("accounts") });
     }
     const { domain, name, provider, currency, interestRate, emergencyAvailable } = parsed.data;
     if (emergencyAvailable !== undefined && domain !== "INVESTMENT") {

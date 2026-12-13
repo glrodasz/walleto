@@ -6,6 +6,38 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+/**
+ * Two policies. The first is enforced and only holds rules nothing in the app
+ * can trip: no plugins, no <base> hijack, no framing by other sites. The
+ * second is the full policy in report-only mode: the browser logs what it
+ * would block without blocking it, so it can be tightened and then enforced
+ * once the console stays clean. The sha256 is the theme boot script in
+ * pages/_document.tsx (a test keeps the two in step).
+ */
+const THEME_BOOT_HASH = "sha256-Y/e7TOiun9Lv6z2QuUfpIb4XByrA4dMl6CB4nUmPn3A=";
+
+const enforcedCsp = ["object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'"].join("; ");
+
+const reportOnlyCsp = [
+  "default-src 'self'",
+  `script-src 'self' '${THEME_BOOT_HASH}'`,
+  // styled-jsx and inline style props
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  // Firestore listeners and Firebase Auth token exchange
+  "connect-src 'self' https://*.googleapis.com",
+  "form-action 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const cspHeaders = [
+  { key: "Content-Security-Policy", value: enforcedCsp },
+  { key: "Content-Security-Policy-Report-Only", value: reportOnlyCsp },
+];
+
 const { version } = require("./package.json");
 
 const nextConfig = {
@@ -21,6 +53,9 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      // Storybook's own pages need inline scripts and eval, and frame each
+      // other; the policy is for the app.
+      { source: "/((?!storybook(?:/|$)).*)", headers: cspHeaders },
       // The component workbench isn't app content; keep it out of search results.
       // It also renders every story in a same-origin iframe, which the app's
       // blanket X-Frame-Options: DENY blocks — the sidebar loads and every

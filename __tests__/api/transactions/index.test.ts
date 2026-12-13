@@ -4,6 +4,12 @@ const getSessionMock = jest.fn();
 const collectionMock = jest.fn();
 const getAllMock = jest.fn();
 
+const atDocumentCapMock = jest.fn().mockResolvedValue(false);
+jest.mock("../../../helpers/documentCaps", () => ({
+  __esModule: true,
+  atDocumentCap: (...args: unknown[]) => atDocumentCapMock(...args),
+  documentCapError: () => "You've reached the limit",
+}));
 jest.mock("../../../lib/auth0", () => ({
   __esModule: true,
   default: {
@@ -159,7 +165,7 @@ describe("POST /api/transactions", () => {
     });
     const res = mockRes();
     await handler({ method: "POST", body: validBody } as NextApiRequest, res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("rejects a category from another domain", async () => {
@@ -176,7 +182,7 @@ describe("POST /api/transactions", () => {
       { method: "POST", body: { ...validBody, paymentMethodId: "pm1" } } as NextApiRequest,
       res
     );
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 
   it("returns 405 for other methods", async () => {
@@ -260,7 +266,7 @@ describe("POST /api/transactions — accounts", () => {
     });
     const res = mockRes();
     await handler({ method: "POST", query: {}, body: savingBody } as NextApiRequest, res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 });
 
@@ -297,6 +303,6 @@ describe("POST /api/transactions — tags and note", () => {
     ]);
     res = mockRes();
     await handler({ method: "POST", query: {}, body: withTags } as NextApiRequest, res);
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 });

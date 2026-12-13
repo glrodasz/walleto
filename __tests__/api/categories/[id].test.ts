@@ -62,7 +62,7 @@ describe("PATCH /api/categories/[id]", () => {
     depQueryGetMock.mockReset().mockResolvedValue({ empty: true });
   });
 
-  it("returns 403 when user does not own the category", async () => {
+  it("returns 404, as if it didn't exist, when user does not own the category", async () => {
     getSessionMock.mockResolvedValue({ user: { sub: "other-user" } });
     docGetMock.mockResolvedValue({ exists: true, data: () => ({ userId: "owner" }) });
     const res = mockRes();
@@ -74,7 +74,7 @@ describe("PATCH /api/categories/[id]", () => {
       } as unknown as NextApiRequest,
       res
     );
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 
   it("returns 400 for invalid body", async () => {

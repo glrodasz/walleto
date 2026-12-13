@@ -32,7 +32,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
 
   const existing = snap.data()!;
   if (existing.userId !== userId) {
-    return res.status(403).json({ error: "Forbidden" });
+    return res.status(404).json({ error: "Not found" });
   }
 
   if (req.method === "PATCH") {
@@ -91,7 +91,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
       }
       const cat = catSnap.data()!;
       if (cat.userId !== userId) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Category not found" });
       }
       // The item's domain is immutable; a new category must live in it.
       if (cat.domain !== existing.domain) {
@@ -105,7 +105,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
         return res.status(400).json({ error: "Payment method not found" });
       }
       if (pmSnap.data()?.userId !== userId) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Payment method not found" });
       }
     }
 
@@ -117,7 +117,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
       }
       const acc = accSnap.data()!;
       if (acc.userId !== userId) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Account not found" });
       }
       if (acc.domain !== existing.domain) {
         return res.status(400).json({ error: "Account domain mismatch" });
@@ -132,7 +132,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
         return res.status(400).json({ error: "Tag not found" });
       }
       if (tagSnaps.some((s) => s.data()?.userId !== userId)) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(400).json({ error: "Tag not found" });
       }
     }
 

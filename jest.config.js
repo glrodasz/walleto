@@ -16,6 +16,8 @@ const customJestConfig = {
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   moduleDirectories: ["node_modules", "<rootDir>/"],
   testEnvironment: "jest-environment-jsdom",
+  // Firestore rules run against the emulator, with their own config (pnpm test:rules).
+  testPathIgnorePatterns: ["/node_modules/", "/.next/", "<rootDir>/__tests__/rules/"],
   collectCoverageFrom: [
     // Pure logic layers. Components, hooks and API routes are covered by their
     // own tests but excluded here, since JSX and Firestore wiring skew the ratio.
@@ -34,5 +36,13 @@ const customJestConfig = {
   },
 };
 
-// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-module.exports = createJestConfig(customJestConfig);
+// jose ships ES modules only. The token tests verify real signatures with it,
+// so it is the one dependency Jest has to transform (next/jest's own allow-list
+// names only "geist").
+module.exports = async () => {
+  const config = await createJestConfig(customJestConfig)();
+  config.transformIgnorePatterns = config.transformIgnorePatterns.map((pattern) =>
+    pattern.replace("(geist)", "(geist|jose)")
+  );
+  return config;
+};

@@ -26,7 +26,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
   }
 
   if (snap.data()?.userId !== userId) {
-    return res.status(403).json({ error: "Forbidden" });
+    return res.status(404).json({ error: "Not found" });
   }
 
   if (req.method === "PATCH") {

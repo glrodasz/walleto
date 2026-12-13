@@ -45,3 +45,7 @@ firebase/serviceAccountKey.*.json
 # Vercel builds Storybook straight into public/storybook (see the
 # vercel-build script); it's generated output, never committed.
 /public/storybook
+
+# firebase emulator
+firestore-debug.log
+firebase-debug.log

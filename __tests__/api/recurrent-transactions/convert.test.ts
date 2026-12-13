@@ -137,7 +137,7 @@ describe("POST /api/recurrent-transactions/[id]/convert", () => {
     );
   });
 
-  it("returns 404 / 403 for a missing or foreign item", async () => {
+  it("returns 404 for a missing or a foreign item", async () => {
     wire({ exists: false });
     const missing = mockRes();
     await handler(post(body), missing);
@@ -146,7 +146,7 @@ describe("POST /api/recurrent-transactions/[id]/convert", () => {
     wire({ item: { userId: "intruder", domain: "EXPENSE" } });
     const foreign = mockRes();
     await handler(post(body), foreign);
-    expect(foreign.status).toHaveBeenCalledWith(403);
+    expect(foreign.status).toHaveBeenCalledWith(404);
   });
 
   it("only converts an expense", async () => {

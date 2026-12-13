@@ -53,7 +53,7 @@ export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextAp
   }
   const item = { id: snap.id, ...snap.data() } as RecurrentTransaction;
   if (item.userId !== userId) {
-    return res.status(403).json({ error: "Forbidden" });
+    return res.status(404).json({ error: "Not found" });
   }
   if (!item.active) {
     return res.status(400).json({ error: "Item is not active" });
