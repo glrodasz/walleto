@@ -55,7 +55,9 @@ async function latestMirroredRates(): Promise<ExchangeRates | null> {
     const snap = await admin
       .firestore()
       .collection("rates")
-      .orderBy(admin.firestore.FieldPath.documentId(), "desc")
+      // By the field, not the document id: a newest-first read by id needs an
+      // index of its own, one by a field is served by the automatic ones.
+      .orderBy("fetchedAt", "desc")
       .limit(1)
       .get();
     if (snap.empty) return null;

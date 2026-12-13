@@ -79,7 +79,8 @@
       "postcss@<8.5.23": "^8.5.23",
       "source-map-js@<1.2.2": "^1.2.2",
       "@babel/core@<7.29.6": "^7.29.6",
-      "@tootallnate/once@<2.0.1": "^2.0.1"
+      "@tootallnate/once@<2.0.1": "^2.0.1",
+      "jwks-rsa": "3.2.2"
     }
   }
 }
