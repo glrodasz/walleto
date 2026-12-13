@@ -192,10 +192,11 @@ get preview deployments. CI (type check, lint, test, build, Storybook build) run
 to `main` and every pull request against it.
 
 Set the same variables from `.env.local.example` in the Vercel project.
-`AUTH0_BASE_URL` must be set for _Production_ only; leaving it unset for
-_Preview_ lets each preview build its callback URL from the request host. Add
-the preview hostnames to Auth0's _Allowed Callback URLs_ and _Allowed Logout
-URLs_.
+Sign-in builds its callback URL from the host of each request, so production
+and every preview work without a base URL; add each hostname to Auth0's
+_Allowed Callback URLs_ (`…/api/auth/callback`) and _Allowed Logout URLs_.
+`AUTH0_BASE_URL` is only read by the MCP server, as its public address, and
+belongs in _Production_ only.
 
 Firestore rules and indexes are deployed separately:
 

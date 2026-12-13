@@ -4,7 +4,7 @@ import admin from "../../../firebase/admin";
 import { InvestmentValuationUpdateSchema } from "../../../schemas";
 
 export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextApiResponse) => {
-  const session = await auth0.getSession(req, res);
+  const session = await auth0.getSession(req);
   if (!session?.user?.sub) {
     return res.status(401).json({ error: "Unauthorized" });
   }

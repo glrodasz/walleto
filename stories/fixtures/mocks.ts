@@ -4,6 +4,7 @@
  * Imports resolve to the `__mocks__` modules through `sb.mock` in preview.tsx.
  */
 import { mocked } from "storybook/test";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { useUserDoc } from "../../hooks/useUserDoc";
 import { useFirebaseAuth } from "../../hooks/useFirebaseAuth";
 import { useExchangeRates } from "../../hooks/useExchangeRates";
@@ -17,8 +18,17 @@ import { useAllInvestmentValuations } from "../../hooks/useInvestmentValuations"
 import { useMaterialize } from "../../hooks/useMaterialize";
 import { useUpcomingItems } from "../../features/dashboard/hooks/useUpcomingItems";
 import { hookDefaults } from "./hookDefaults";
+import { STORY_USER } from "./user";
+
+const signedIn = {
+  user: STORY_USER,
+  isLoading: false,
+  error: null,
+  invalidate: async () => undefined,
+};
 
 export function resetStoryMocks() {
+  mocked(useUser).mockReset().mockReturnValue(signedIn);
   mocked(useUserDoc).mockReset().mockImplementation(hookDefaults.useUserDoc);
   mocked(useFirebaseAuth).mockReset().mockImplementation(hookDefaults.useFirebaseAuth);
   mocked(useExchangeRates).mockReset().mockImplementation(hookDefaults.useExchangeRates);

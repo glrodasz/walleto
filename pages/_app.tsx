@@ -1,6 +1,6 @@
 import "../styles/globals.css";
 import ErrorBoundary from "../components/ErrorBoundary";
-import { UserProvider } from "@auth0/nextjs-auth0/client";
+import { Auth0Provider } from "@auth0/nextjs-auth0/client";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import App from "next/app";
 import Head from "next/head";
@@ -31,7 +31,7 @@ type Props = AppProps & { language: Language };
 
 function MyApp({ Component, pageProps, language }: Props) {
   return (
-    <UserProvider>
+    <Auth0Provider>
       <Head>
         {/* Next's default omits initial-scale; zooming stays allowed. */}
         <meta key="viewport" name="viewport" content="width=device-width, initial-scale=1" />
@@ -60,7 +60,7 @@ function MyApp({ Component, pageProps, language }: Props) {
           </PreferencesProvider>
         </ThemeProvider>
       </UserDocProvider>
-    </UserProvider>
+    </Auth0Provider>
   );
 }
 

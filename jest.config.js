@@ -36,13 +36,14 @@ const customJestConfig = {
   },
 };
 
-// jose ships ES modules only. The token tests verify real signatures with it,
-// so it is the one dependency Jest has to transform (next/jest's own allow-list
-// names only "geist").
+// jose and the Auth0 SDK ship ES modules only. The token tests verify real
+// signatures with jose and the hooks import the SDK's `useUser`, so they are
+// the dependencies Jest has to transform (next/jest's own allow-list names
+// only "geist").
 module.exports = async () => {
   const config = await createJestConfig(customJestConfig)();
   config.transformIgnorePatterns = config.transformIgnorePatterns.map((pattern) =>
-    pattern.replace("(geist)", "(geist|jose)")
+    pattern.replace("(geist)", "(geist|jose|@auth0\\+nextjs-auth0|@auth0/nextjs-auth0)")
   );
   return config;
 };

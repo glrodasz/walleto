@@ -69,7 +69,8 @@ helpers/seedDefaultCategories.ts  default categories
 Only singletons and SDK configuration. No logic of our own.
 
 ```
-lib/auth0.ts         initAuth0
+lib/auth0.ts         Auth0Client (`@auth0/nextjs-auth0` v4); `middleware.ts` hands it every request, and it answers
+                     /api/auth/login, /callback, /logout and /me itself (paths in helpers/authRoutes.ts)
 firebase/admin.ts    firebase-admin (server only)
 firebase/client.ts   client SDK
 ```
@@ -239,7 +240,7 @@ constants.ts                            constants and presentation maps; MONTH_P
 `pnpm storybook` mounts each piece alone and in context, ordered by Atomic Design: **Atoms** and **Molecules** (`components/`), **Organisms** (`components/organisms/` and `features/*/components/`) and **Templates** (whole screens: `DashboardPage`, `DomainPage`, `ProspectPage`, `SettingsPage`, the wizard and `login-error`). Rules:
 
 - The story is **colocated** next to the component, like the test: `Button.stories.tsx`. The `title` decides the level (`Atoms/Button`, `Organisms/Dashboard/CashFlowCard`, `Templates/Settings`). **Never** a story inside `pages/` (Next compiles it as a route; `__tests__/pagesDirectory.test.ts` guards this).
-- Storybook doesn't touch Firestore or Auth0. `.storybook/preview.tsx` wraps everything in `UserProvider` (fixed user) and `PreferencesProvider`, and replaces every data hook in `hooks/` (and `firebase/client`) with its sibling in `__mocks__/` via `sb.mock()`. The mocks return a single demo profile from `stories/fixtures/` (categories, tags, methods, accounts, a multi-currency plan and the ledger derived with `helpers/materializeOccurrences`).
+- Storybook doesn't touch Firestore or Auth0. `.storybook/preview.tsx` mocks Auth0's `useUser` (fixed user), wraps everything in `PreferencesProvider`, and replaces every data hook in `hooks/` (and `firebase/client`) with its sibling in `__mocks__/` via `sb.mock()`. The mocks return a single demo profile from `stories/fixtures/` (categories, tags, methods, accounts, a multi-currency plan and the ledger derived with `helpers/materializeOccurrences`).
 - A different state = a different hook: `mocked(useCategories).mockImplementation(...)` in the story's `beforeEach`; `resetStoryMocks()` restores the defaults before each one. Prop-driven components receive the fixtures directly (`STORY_CATEGORIES`, `STORY_CTX`…).
 - A new hook that reads Firestore needs three things: its default in `stories/fixtures/hookDefaults.ts`, `hooks/__mocks__/<hook>.ts` with **every** name the real module exports wrapped in `fn()`, and its registration in `.storybook/preview.tsx` and in `stories/fixtures/mocks.ts`.
 - Page bodies live in `features/*/components/*Page.tsx`; `pages/*.tsx` only exports `getServerSideProps` and mounts that component. That way a screen can be mounted outside `pages/`.
@@ -415,7 +416,7 @@ The same skeleton in all of them (`pages/api/**`):
 
 ```ts
 export default auth0.withApiAuthRequired(async (req, res) => {
-  const session = await auth0.getSession(req, res);
+  const session = await auth0.getSession(req);
   if (!session?.user?.sub) return res.status(401).json({ error: "Unauthorized" });
   const userId = session.user.sub;
 

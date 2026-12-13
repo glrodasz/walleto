@@ -24,7 +24,6 @@ const appRoutes = filesUnder(path.join(root, "app"))
 
 /** Routes that are meant to answer without the app's session, and why. */
 const NO_SESSION: Record<string, string> = {
-  "pages/api/auth/[...auth0].ts": "login, callback and logout: this is where a session starts",
   "app/api/mcp/route.ts": "takes an Auth0 access token instead of the cookie (checked below)",
   "app/.well-known/oauth-protected-resource/[[...path]]/route.ts":
     "public OAuth metadata, by specification",
@@ -55,6 +54,13 @@ describe("route inventory", () => {
     for (const file of Object.keys(NO_SESSION)) {
       expect([...pagesRoutes, ...appRoutes]).toContain(file);
     }
+  });
+
+  it("leaves login, callback and logout to the Auth0 SDK in the middleware", () => {
+    expect(pagesRoutes.filter((file) => file.startsWith("pages/api/auth/"))).toEqual([]);
+    expect(readFileSync(path.join(root, "middleware.ts"), "utf8")).toMatch(
+      /await auth0\.middleware\(request\)/
+    );
   });
 
   it("guards the MCP endpoint with a required token and the read scope", () => {

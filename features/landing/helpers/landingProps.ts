@@ -13,7 +13,7 @@ export interface LandingRouteProps {
  * rather than "Create account".
  */
 export const getLandingProps: GetServerSideProps<LandingRouteProps> = async (ctx) => {
-  const session = await auth0.getSession(ctx.req, ctx.res);
+  const session = await auth0.getSession(ctx.req);
   return {
     props: { origin: requestOrigin(ctx.req.headers) ?? "", signedIn: Boolean(session) },
   };
