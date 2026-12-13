@@ -1,7 +1,8 @@
 import { config as loadEnv } from "dotenv";
 import fs from "fs";
 import path from "path";
-import admin from "firebase-admin";
+import { cert, getApps, initializeApp, type ServiceAccount } from "firebase-admin/app";
+import { FieldPath, FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 
 // Scripts (seed, migrate) import this module directly; Next.js loads .env.local itself.
 // dotenv does not override vars already set in the environment.
@@ -30,11 +31,11 @@ function loadServiceAccount(): Record<string, unknown> | null {
   return null;
 }
 
-if (!admin.apps.length) {
+if (!getApps().length) {
   const serviceAccountKey = loadServiceAccount();
   if (serviceAccountKey) {
-    admin.initializeApp({
-      credential: admin.credential.cert(serviceAccountKey),
+    initializeApp({
+      credential: cert(serviceAccountKey as ServiceAccount),
       databaseURL: `https://${serviceAccountKey.project_id}.firebaseio.com`,
     });
   } else {
@@ -43,5 +44,14 @@ if (!admin.apps.length) {
     );
   }
 }
+
+/**
+ * The server's one door to Firestore: `admin.firestore()` is the database, and the
+ * value helpers hang off it (`admin.firestore.FieldValue`, `.Timestamp`, `.FieldPath`).
+ * firebase-admin 14 only ships the modular entry points, so this is built from them.
+ */
+const admin = {
+  firestore: Object.assign(() => getFirestore(), { FieldPath, FieldValue, Timestamp }),
+};
 
 export default admin;

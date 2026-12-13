@@ -1,4 +1,5 @@
 import admin from "../../firebase/admin";
+import type { Firestore } from "firebase-admin/firestore";
 import { seedDefaultCategories } from "../../helpers/seedDefaultCategories";
 import { nextOccurrenceFrom } from "../../helpers/recurrence";
 import { computeFlow } from "../../helpers/aggregations";
@@ -24,7 +25,7 @@ if (!userId) {
 }
 
 /** Lazy so `--dry-run` works with no service account configured at all. */
-let dbInstance: admin.firestore.Firestore | null = null;
+let dbInstance: Firestore | null = null;
 function db() {
   if (!dbInstance) dbInstance = admin.firestore();
   return dbInstance;
