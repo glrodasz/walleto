@@ -38,7 +38,7 @@
     "@auth0/nextjs-auth0": "^3.5.0",
     "@modelcontextprotocol/server": "^2",
     "firebase": "^13.5.0",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.6.0",
     "jose": "^6",
     "mcp-handler": "^2",
     "next": "^15.5.29",
