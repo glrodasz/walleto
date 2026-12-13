@@ -18,15 +18,22 @@ const THEME_BOOT_HASH = "sha256-Y/e7TOiun9Lv6z2QuUfpIb4XByrA4dMl6CB4nUmPn3A=";
 
 const enforcedCsp = ["object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'"].join("; ");
 
+// Vercel adds its comment toolbar (vercel.live) to preview deployments only.
+// Allowing it there keeps the preview console quiet, so a report that does
+// show up is about the app. Production never lists it.
+const preview = process.env.VERCEL_ENV === "preview";
+const toolbar = (sources) => (preview ? ` ${sources}` : "");
+
 const reportOnlyCsp = [
   "default-src 'self'",
-  `script-src 'self' '${THEME_BOOT_HASH}'`,
+  `script-src 'self' '${THEME_BOOT_HASH}'${toolbar("https://vercel.live")}`,
   // styled-jsx and inline style props
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
+  `style-src 'self' 'unsafe-inline'${toolbar("https://vercel.live")}`,
+  `img-src 'self' data: blob:${toolbar("https://vercel.live https://vercel.com")}`,
+  `font-src 'self' data:${toolbar("https://vercel.live https://assets.vercel.com")}`,
   // Firestore listeners and Firebase Auth token exchange
-  "connect-src 'self' https://*.googleapis.com",
+  `connect-src 'self' https://*.googleapis.com${toolbar("https://vercel.live wss://ws-us3.pusher.com")}`,
+  ...(preview ? ["frame-src https://vercel.live"] : []),
   "form-action 'self'",
   "object-src 'none'",
   "base-uri 'self'",

@@ -49,4 +49,32 @@ describe("security headers", () => {
     expect(headers["X-Frame-Options"]).toBe("SAMEORIGIN");
     expect(headers["X-Content-Type-Options"]).toBe("nosniff");
   });
+
+  describe("the Vercel preview toolbar", () => {
+    const policyIn = async (env: string | undefined) => {
+      const before = process.env.VERCEL_ENV;
+      if (env) process.env.VERCEL_ENV = env;
+      else delete process.env.VERCEL_ENV;
+      let rules: Rule[] = [];
+      await jest.isolateModulesAsync(async () => {
+        rules = await require("../../next.config.js").headers();
+      });
+      if (before === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = before;
+      return rules
+        .flatMap((rule) => rule.headers)
+        .find((header) => header.key === "Content-Security-Policy-Report-Only")!.value;
+    };
+
+    it("is allowed on preview deployments", async () => {
+      const policy = await policyIn("preview");
+      expect(policy).toContain("frame-src https://vercel.live");
+      expect(policy).toMatch(/script-src [^;]*https:\/\/vercel\.live/);
+    });
+
+    it("is never listed in production or locally", async () => {
+      expect(await policyIn("production")).not.toContain("vercel");
+      expect(await policyIn(undefined)).not.toContain("vercel");
+    });
+  });
 });
