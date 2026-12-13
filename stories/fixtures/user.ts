@@ -1,9 +1,9 @@
-import type { UserProfile } from "@auth0/nextjs-auth0/client";
+import type { User } from "@auth0/nextjs-auth0/types";
 import type { UserDoc } from "../../hooks/useUserDoc";
 import { STORY_USER_ID } from "./time";
 
 /** What Auth0's `useUser()` reports inside Storybook. */
-export const STORY_USER: UserProfile = {
+export const STORY_USER: User = {
   sub: STORY_USER_ID,
   name: "Ada Lovelace",
   nickname: "ada",

@@ -7,7 +7,7 @@ import "../../../firebase/admin";
 
 /** DELETE: discard a draft, or drop it once it became a real expense. */
 export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextApiResponse) => {
-  const session = await auth0.getSession(req, res);
+  const session = await auth0.getSession(req);
   if (!session?.user?.sub) {
     return res.status(401).json({ error: "Unauthorized" });
   }

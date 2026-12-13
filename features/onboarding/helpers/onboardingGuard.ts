@@ -29,7 +29,7 @@ export const ONBOARDED_SESSION_KEY = "onboarded";
 export function withOnboardingGuard(): GetServerSideProps {
   return auth0.withPageAuthRequired({
     async getServerSideProps(ctx) {
-      const session = await auth0.getSession(ctx.req, ctx.res);
+      const session = await auth0.getSession(ctx.req);
       const userId = session?.user?.sub;
 
       if (!userId) {

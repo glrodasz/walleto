@@ -56,6 +56,10 @@ const nextConfig = {
     // Neither exists locally, so `next dev` resolves to the development badge.
     NEXT_PUBLIC_APP_ENV: process.env.VERCEL_ENV ?? "development",
     NEXT_PUBLIC_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
+    // Where the Auth0 SDK's browser code finds its routes: the same paths as
+    // AUTH_ROUTES in helpers/authRoutes.ts (a test keeps the two in step).
+    NEXT_PUBLIC_LOGIN_ROUTE: "/api/auth/login",
+    NEXT_PUBLIC_PROFILE_ROUTE: "/api/auth/me",
   },
   async headers() {
     return [

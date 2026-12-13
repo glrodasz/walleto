@@ -3,8 +3,9 @@ import type { MouseEvent } from "react";
 import { signOut } from "firebase/auth";
 import { clearIndexedDbPersistence, terminate } from "firebase/firestore";
 import { auth, db } from "../firebase/client";
+import { AUTH_ROUTES } from "../helpers/authRoutes";
 
-export const LOGOUT_HREF = "/api/auth/logout";
+export const LOGOUT_HREF = AUTH_ROUTES.logout;
 
 /**
  * Click handler for the "Log out" links. Firestore keeps a persistent copy of

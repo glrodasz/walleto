@@ -23,7 +23,7 @@ const MATCH_WINDOW_MS = 12 * 60 * 60 * 1000;
  * one or later: paying a past occurrence must not skip a future one.
  */
 export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextApiResponse) => {
-  const session = await auth0.getSession(req, res);
+  const session = await auth0.getSession(req);
   if (!session?.user?.sub) {
     return res.status(401).json({ error: "Unauthorized" });
   }

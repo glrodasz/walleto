@@ -65,6 +65,8 @@ document and seeds default categories the first time someone signs in.
 - **Every API route takes the user from the session**, never from the request, and checks that
   each document it touches (and each one it references) belongs to that user. Someone else's
   document is answered exactly like a missing one.
+- **Login, callback and logout are the Auth0 SDK's**, answered from `middleware.ts`; a login link
+  can only choose the language and the page to return to (`helpers/authRoutes.ts`).
 - **Checks common to all routes live in one place.** `lib/auth0.ts` wraps every route in
   `helpers/apiGuard.ts`: answers are never cached, writes must come from the app's own origin, ids
   are plain document ids, and each user has a per-minute budget. Per-collection document caps

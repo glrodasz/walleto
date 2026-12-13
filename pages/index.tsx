@@ -13,7 +13,7 @@ const guard = withOnboardingGuard();
 // Signed out, `/` is the landing page (in the negotiated language) instead of
 // a bounce to the sign-in form; signed in, it's the dashboard as before.
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
-  const session = await auth0.getSession(ctx.req, ctx.res);
+  const session = await auth0.getSession(ctx.req);
   if (!session) {
     return { props: { landing: { origin: requestOrigin(ctx.req.headers) ?? "" } } };
   }

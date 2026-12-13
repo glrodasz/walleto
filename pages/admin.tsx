@@ -5,8 +5,8 @@ import { AdminPage } from "../features/admin/components/AdminPage";
 // Logged out → the login page; logged in but not in ADMIN_USER_IDS → a 404,
 // so the page doesn't admit it exists. The data behind it checks again.
 export const getServerSideProps = auth0.withPageAuthRequired({
-  async getServerSideProps({ req, res }) {
-    const session = await auth0.getSession(req, res);
+  async getServerSideProps({ req }) {
+    const session = await auth0.getSession(req);
     if (!isAdmin(session?.user?.sub)) return { notFound: true };
     return { props: {} };
   },

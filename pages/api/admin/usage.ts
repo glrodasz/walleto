@@ -47,7 +47,7 @@ async function loadAuth0Users(): Promise<{ users: Auth0User[]; status: Auth0Stat
  * and dates leave this handler: no amounts, names of items or other content.
  */
 export default auth0.withApiAuthRequired(async (req: NextApiRequest, res: NextApiResponse) => {
-  const session = await auth0.getSession(req, res);
+  const session = await auth0.getSession(req);
   if (!session?.user?.sub) return res.status(401).json({ error: "Unauthorized" });
   if (!isAdmin(session.user.sub)) return res.status(404).json({ error: "Not found" });
 

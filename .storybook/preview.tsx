@@ -1,17 +1,18 @@
 import { useEffect } from "react";
 import type { Preview } from "@storybook/nextjs";
-import { UserProvider } from "@auth0/nextjs-auth0/client";
 import { sb } from "storybook/test";
 import { PreferencesProvider } from "../hooks/PreferencesProvider";
 import type { Language } from "../types";
 import { PrivacyProvider } from "../hooks/usePrivacy";
-import { STORY_USER } from "../stories/fixtures/user";
 import { resetStoryMocks } from "../stories/fixtures/mocks";
 import "../styles/globals.css";
 
 // Every module that talks to Firestore, Firebase Auth or the API routes is
 // replaced by its `__mocks__` sibling (hooks/__mocks__, firebase/__mocks__).
 // Stories then override single hooks with `mocked(useX).mockReturnValue(...)`.
+// Auth0's `useUser` asks the app's profile route who is signed in; there is no
+// such route here, so it reports the story user instead (see resetStoryMocks).
+sb.mock(import("@auth0/nextjs-auth0/client"));
 sb.mock(import("../firebase/client.ts"));
 sb.mock(import("../hooks/useFirebaseAuth.ts"));
 sb.mock(import("../hooks/useUserDoc.ts"));
@@ -94,19 +95,18 @@ const preview: Preview = {
   },
   decorators: [
     (Story, { globals }) => (
-      // Same provider stack as pages/_app.tsx minus ThemeProvider / MonthProvider,
-      // which need the router and Firestore; useSelectedMonth falls back to
-      // the current month on its own and the theme comes from the toolbar.
-      <UserProvider user={STORY_USER}>
-        <PreferencesProvider language={(globals.locale as Language) ?? "en"}>
-          <PrivacyProvider>
-            <ThemeSync theme={(globals.theme as Theme) ?? "light"} />
-            <div style={{ minHeight: "100%", fontFamily: "var(--font-sans)" }}>
-              <Story />
-            </div>
-          </PrivacyProvider>
-        </PreferencesProvider>
-      </UserProvider>
+      // Same provider stack as pages/_app.tsx minus Auth0Provider (useUser is
+      // mocked), ThemeProvider and MonthProvider, which need the router and
+      // Firestore; useSelectedMonth falls back to the current month on its own
+      // and the theme comes from the toolbar.
+      <PreferencesProvider language={(globals.locale as Language) ?? "en"}>
+        <PrivacyProvider>
+          <ThemeSync theme={(globals.theme as Theme) ?? "light"} />
+          <div style={{ minHeight: "100%", fontFamily: "var(--font-sans)" }}>
+            <Story />
+          </div>
+        </PrivacyProvider>
+      </PreferencesProvider>
     ),
   ],
 };
