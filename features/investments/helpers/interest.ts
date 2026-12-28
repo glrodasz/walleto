@@ -41,6 +41,16 @@ export function checkedBy(checkAsOf: Date, asOf: Date): boolean {
 }
 
 /**
+ * Whether a movement dated `at` has already happened at `asOf`. Like a check,
+ * a movement belongs to its whole day: the form stores a one-off at noon, so
+ * comparing instants would keep a deposit made this morning out of the
+ * balance and the history until midday.
+ */
+export function happenedBy(at: Date, asOf: Date): boolean {
+  return startOfDay(at) <= asOf.getTime();
+}
+
+/**
  * Elapsed months counted in whole calendar days: interest accrues per day, so
  * a value check reads exactly as entered on its own day and a figure doesn't
  * creep up second by second while the page is open. Rounding the day count
@@ -60,7 +70,7 @@ export function grow(amount: number, r: number, from: Date, to: Date): number {
 /** Every deposit made by `asOf`, each compounded from its own date. */
 export function estimateWithInterest(deposits: Deposit[], r: number, asOf: Date): number {
   return deposits
-    .filter((d) => d.at <= asOf)
+    .filter((d) => happenedBy(d.at, asOf))
     .reduce((sum, d) => sum + grow(d.amount, r, d.at, asOf), 0);
 }
 
@@ -167,7 +177,7 @@ export function debtValueAt(
   let settled = anchor.asOf;
   let first = true;
   const since = deposits
-    .filter((d) => d.at > anchor.asOf && d.at <= asOf)
+    .filter((d) => d.at > anchor.asOf && happenedBy(d.at, asOf))
     .sort((a, b) => a.at.getTime() - b.at.getTime());
   for (const d of since) {
     if (d.amount <= 0) {
@@ -206,7 +216,7 @@ export function interestAccrued(
   const anchor = first;
   const owedNow = -debtValueAt(deposits, checks, rate, asOf);
   const repaid = deposits
-    .filter((d) => d.at > anchor.asOf && d.at <= asOf)
+    .filter((d) => d.at > anchor.asOf && happenedBy(d.at, asOf))
     .reduce((sum, d) => sum + d.amount, 0);
   return owedNow - -anchor.value + repaid;
 }

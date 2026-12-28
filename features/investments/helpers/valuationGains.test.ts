@@ -310,8 +310,9 @@ describe("valuationGainRows", () => {
     const rows = valuationGainRows(checks, deposits, "INVESTMENT", [], ctx);
     // The 1,000 is inside the first check; the 200 belongs to the second's window.
     expect(rows.map((r) => r.gain)).toEqual([100, 100]);
-    // And at the first check's instant the position is worth the check, not the check plus the deposit again.
-    expect(currentValue(deposits, checks, { accountId: "acc-1" }, undefined, JAN, ctx)).toBe(1100);
+    // And on the first check's day the position is worth the check plus the 200 put in after it
+    // that same day (a movement counts for its whole day) — not the check plus the 1,000 again.
+    expect(currentValue(deposits, checks, { accountId: "acc-1" }, undefined, JAN, ctx)).toBe(1300);
   });
 });
 

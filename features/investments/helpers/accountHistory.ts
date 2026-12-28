@@ -1,11 +1,12 @@
 import { isAccountDomain } from "../../../helpers/accounts";
 import type { Transaction } from "../../../types";
+import { happenedBy } from "./interest";
 import { matchesSelector } from "./valuation";
 import type { ValueSelector } from "./valuation";
 
 /**
  * Every movement filed under one position, from inception, newest first:
- * what already happened, so a skipped row or one still in the future stays
+ * what already happened, so a skipped row or one dated after today stays
  * out.
  */
 export function accountHistory(
@@ -19,7 +20,7 @@ export function accountHistory(
         isAccountDomain(t.domain) &&
         t.status !== "SKIPPED" &&
         matchesSelector(t, selector) &&
-        t.occurredAt.toDate() <= now
+        happenedBy(t.occurredAt.toDate(), now)
     )
     .sort((a, b) => b.occurredAt.toDate().getTime() - a.occurredAt.toDate().getTime());
 }

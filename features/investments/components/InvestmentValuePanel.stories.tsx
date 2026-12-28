@@ -10,7 +10,7 @@ import {
   transactionsFor,
   ts,
 } from "../../../stories/fixtures";
-import type { InvestmentValuation } from "../../../types";
+import type { InvestmentValuation, Transaction } from "../../../types";
 
 /** Today's check, stored at noon like the form does: it counts from the morning. */
 const todayAtNoon = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate(), 12);
@@ -27,6 +27,31 @@ const CHECKED_TODAY: InvestmentValuation = {
   currency: "USD",
   createdAt: ts(todayAtNoon),
 };
+
+/** A pocket fed a month ago and again today; today's row is stored later than any hour the story runs at. */
+const endOfToday = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate(), 23, 59);
+const taxDeposit = (id: string, name: string, amount: number, at: Date): Transaction => ({
+  id,
+  userId: STORY_USER_ID,
+  domain: "SAVING",
+  categoryId: "cat-saving-taxes",
+  accountId: "acc-taxes",
+  name,
+  amount,
+  currency: "USD",
+  direction: "IN",
+  occurredAt: ts(at),
+  status: "PAID",
+});
+const TAX_DEPOSITS = [
+  taxDeposit(
+    "tx-taxes-0",
+    "First deposit",
+    200,
+    new Date(NOW.getFullYear(), NOW.getMonth() - 1, NOW.getDate(), 12)
+  ),
+  taxDeposit("tx-taxes-1", "Tax deposit", 800, endOfToday),
+];
 
 const meta = {
   title: "Organisms/Investments/InvestmentValuePanel",
@@ -54,6 +79,26 @@ export const Coinbase: Story = {};
 export const CheckedToday: Story = {
   args: {
     valuations: [...STORY_VALUATIONS.filter((v) => v.id !== "iv-coinbase-0"), CHECKED_TODAY],
+  },
+};
+/** A deposit dated today counts in the figures, the chart and the history all day, not from its stored hour. */
+export const DepositedToday: Story = {
+  args: {
+    domain: "SAVING",
+    selector: { accountId: "acc-taxes" },
+    title: "Taxes",
+    transactions: TAX_DEPOSITS,
+    valuations: [],
+    categories: [
+      {
+        id: "cat-saving-taxes",
+        userId: STORY_USER_ID,
+        domain: "SAVING",
+        name: "Taxes",
+        createdAt: ts(NOW),
+      },
+    ],
+    accent: "var(--domain-saving)",
   },
 };
 export const WithInterestRate: Story = {

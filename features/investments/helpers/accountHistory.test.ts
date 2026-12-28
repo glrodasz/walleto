@@ -36,6 +36,15 @@ describe("accountHistory", () => {
     ]);
   });
 
+  it("lists a movement dated today even before its stored noon", () => {
+    const morning = new Date(2026, 11, 28, 10, 51);
+    const rows = [
+      tx("today", new Date(2026, 11, 28, 12), { accountId: "a1" }),
+      tx("tomorrow", new Date(2026, 11, 29, 12), { accountId: "a1" }),
+    ];
+    expect(accountHistory(rows, { accountId: "a1" }, morning).map((t) => t.id)).toEqual(["today"]);
+  });
+
   it("leaves out other accounts, skipped rows and rows still in the future", () => {
     const rows = [
       tx("mine", new Date(2026, 9, 1), { accountId: "a1" }),
