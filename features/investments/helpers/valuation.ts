@@ -13,7 +13,7 @@ import type {
   Language,
   Transaction,
 } from "../../../types";
-import { checkedBy, debtValueAt, valueAt } from "./interest";
+import { checkedBy, debtValueAt, happenedBy, valueAt } from "./interest";
 import type { Deposit, ValuePoint } from "./interest";
 
 /**
@@ -151,7 +151,7 @@ export function borrowedAt(
         t.status === "PAID" &&
         t.direction === "OUT" &&
         matchesSelector(t, selector) &&
-        occurred(t) <= asOf
+        happenedBy(occurred(t), asOf)
     )
     .reduce((sum, t) => sum - convertedAmount(t, ctx), 0);
 }
@@ -164,7 +164,7 @@ export function costBasisAt(
   ctx: MoneyContext
 ): number {
   return depositsFor(transactions, selector, ctx)
-    .filter((d) => d.at <= asOf)
+    .filter((d) => happenedBy(d.at, asOf))
     .reduce((sum, d) => sum + d.amount, 0);
 }
 
@@ -286,7 +286,9 @@ export function valuationSeries(
   for (let i = months - 1; i >= 0; i--) {
     const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const monthEnd = i === 0 ? now : new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59);
-    const invested = deposits.filter((d) => d.at <= monthEnd).reduce((s, d) => s + d.amount, 0);
+    const invested = deposits
+      .filter((d) => happenedBy(d.at, monthEnd))
+      .reduce((s, d) => s + d.amount, 0);
     // A debt has no balance before its first check or recorded borrowing —
     // see `currentValue`.
     const checked = checks.some((c) => checkedBy(c.asOf, monthEnd));

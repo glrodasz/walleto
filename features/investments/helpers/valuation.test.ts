@@ -65,6 +65,28 @@ describe("valueFromGain / gainFromValue", () => {
   });
 });
 
+describe("a deposit made today", () => {
+  // The form stores a one-off at noon, so at 10:51 its instant is still ahead.
+  const morning = new Date(2026, 11, 28, 10, 51);
+  const list = [
+    tx(200, new Date(2026, 10, 28, 12), { accountId: "taxes", domain: "SAVING" }),
+    tx(800, new Date(2026, 11, 28, 12), { accountId: "taxes", domain: "SAVING" }),
+    tx(50, new Date(2026, 11, 29, 12), { accountId: "taxes", domain: "SAVING" }),
+  ];
+  const taxes = { accountId: "taxes" };
+
+  it("counts in the cost basis and the value from the morning, tomorrow's does not", () => {
+    expect(costBasisAt(list, taxes, morning, ctx)).toBe(1000);
+    expect(currentValue(list, [], taxes, undefined, morning, ctx)).toBe(1000);
+  });
+
+  it("reaches the chart's current month", () => {
+    const series = valuationSeries(list, [], taxes, ctx, 2, morning);
+    expect(series.map((p) => p.income)).toEqual([200, 1000]);
+    expect(series.map((p) => p.expense)).toEqual([200, 1000]);
+  });
+});
+
 describe("costBasisAt", () => {
   const march = new Date(2026, 2, 1);
   const april = new Date(2026, 3, 1);
